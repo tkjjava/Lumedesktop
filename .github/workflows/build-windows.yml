@@ -1,0 +1,57 @@
+name: Build Windows (Laomao)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    runs-on: windows-2025
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 24 (music runtime)
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Install Inno Setup 6
+        run: choco install innosetup -y --no-progress
+
+      - name: Install innounp
+        run: winget install --id JurgenRathlev.innounp -e --accept-source-agreements --accept-package-agreements
+
+      - name: Set up MSVC
+        uses: ilammy/msvc-dev-cmd@v1
+
+      - name: Configure
+        working-directory: native-rebuild
+        run: |
+          chcp 65001
+          cmake --preset windows-release
+
+      - name: Build
+        working-directory: native-rebuild
+        run: cmake --build --preset windows-release
+
+      - name: Test (non-blocking; some tests need a desktop/GPU)
+        working-directory: native-rebuild
+        continue-on-error: true
+        run: ctest --preset windows-release --output-on-failure
+
+      - name: Package installer (validation-only wallpaper runtime, no mpv)
+        working-directory: native-rebuild
+        env:
+          LUME_ISCC: "C:\\Program Files (x86)\\Inno Setup 6\\ISCC.exe"
+        run: |
+          powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\scripts\package-original-pages.ps1 -IncludeWallpaperValidationRuntime -WallpaperValidationOnly -VerificationMode Quick -OutputDirectory "$env:GITHUB_WORKSPACE\out"
+
+      - name: Upload installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: laomao-windows-setup
+          path: out\LaomaoSetup-1.1.5.exe
+          if-no-files-found: error
