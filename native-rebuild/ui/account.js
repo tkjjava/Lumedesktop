@@ -21,14 +21,14 @@ export const REFRESH_ICON=actionIcon(actionPaths.refresh);
 const text={
   'zh-CN':{
     login:'登录老猫美化',cancelLogin:'取消登录',logout:'退出登录',refresh:'刷新资料',updateName:'保存更改',chooseAvatar:'更换头像',snapshot:'重试',
-    signedOut:'登录后可管理 老猫美化用户资料。',restoring:'正在恢复登录状态...',authorizing:'请在浏览器中完成登录...',
+    signedOut:'本版本不提供账号登录，本地使用无需登录。',restoring:'正在恢复登录状态...',authorizing:'请在浏览器中完成登录...',
     signedIn:'已登录',profileTitle:'个人资料',name:'昵称',avatar:'用户头像',sessionTitle:'账户会话',
     sessionDescription:'退出登录会移除此设备上保存的登录状态。',vip:'VIP 会员',unknownExpiry:'VIP 有效期未知',
     expires:'有效期至',remaining:'剩余',expired:'VIP 已过期',saving:'正在处理...',saved:'资料已保存',fallbackName:'老猫美化用户',
   },
   en:{
     login:'Sign in to Laomao',cancelLogin:'Cancel sign-in',logout:'Sign out',refresh:'Refresh profile',updateName:'Save changes',chooseAvatar:'Change avatar',snapshot:'Retry',
-    signedOut:'Sign in to manage your Laomao profile.',restoring:'Restoring your session...',authorizing:'Complete sign-in in your browser...',
+    signedOut:'This build has no account service; local use needs no sign-in.',restoring:'Restoring your session...',authorizing:'Complete sign-in in your browser...',
     signedIn:'Signed in',profileTitle:'Profile',name:'Nickname',avatar:'User avatar',sessionTitle:'Account session',
     sessionDescription:'Signing out removes the saved session on this device.',vip:'VIP member',unknownExpiry:'VIP expiry is unknown',
     expires:'Valid until',remaining:'Remaining',expired:'VIP expired',saving:'Working...',saved:'Profile saved',fallbackName:'Laomao user',
@@ -148,7 +148,7 @@ export function mountAccount(host,{bridge,language='zh-CN',onBusyChange=()=>{}}=
         action==='cancelLogin' ? pending?.action==='cancelLogin' : busy() || authorizing;
       syncSettingsControlBusy(e,!!blocked);
     });
-    $('[data-account-action="login"]').hidden=authorizing || state.status==='restoring';
+    $('[data-account-action="login"]').hidden=true; // 老猫美化版无账号服务，登录入口常驻隐藏
     $('[data-account-action="cancelLogin"]').hidden=!authorizing;
     $('[data-account-action="snapshot"]').hidden=!(localError && state.status==='restoring');
     $('[data-account-status]').textContent=localError?'':authorizing?t.authorizing:state.status==='restoring'?t.restoring:t.signedOut;
@@ -184,6 +184,7 @@ export function mountAccount(host,{bridge,language='zh-CN',onBusyChange=()=>{}}=
     return root;
   }
   function request(action,fields={}) {
+    if(action==='login') return false; // 老猫美化版：无账号服务，禁止触发上游登录
     if(disposed) return false;
     const cancelling=action==='cancelLogin',snapshot=action==='snapshot';
     const authorizing=state.status==='authorizing' || pending?.action==='login';

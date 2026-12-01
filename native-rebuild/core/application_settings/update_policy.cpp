@@ -37,7 +37,7 @@ bool IsOfficialUpdateUrl(std::string_view url) noexcept {
     const auto end = url.find('/', prefix.size());
     if (end == url.npos) return false;
     const auto host = url.substr(prefix.size(), end - prefix.size());
-    return host == "lumedesktop.com" || host == "www.lumedesktop.com" || host == "static.lumedesktop.com";
+    return host == "github.com" || host == "raw.githubusercontent.com" || host == "objects.githubusercontent.com"; // 老猫美化版：只接受自家 GitHub 更新源
 }
 ManifestResult EvaluateManifest(std::string_view body, std::string_view current) noexcept {
     try {

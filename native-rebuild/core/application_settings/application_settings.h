@@ -12,7 +12,7 @@ namespace lume::application_settings {
 inline constexpr char CurrentVersion[] = "1.1.5";
 inline constexpr char NativeRuntime[] = "native-win32";
 inline constexpr char NativeChannel[] = "native-verification";
-inline constexpr char ManifestUrl[] = "https://lumedesktop.com/updates.json";
+inline constexpr char ManifestUrl[] = "https://raw.githubusercontent.com/tkjjava/Lumedesktop/main/updates.json"; // 老猫美化版：自家更新清单
 
 struct Preferences {
     std::string language = "zh-CN";
