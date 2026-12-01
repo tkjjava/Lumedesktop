@@ -3,6 +3,9 @@
 # build-artifacts/ui-test-deps; install it once with -Install (needs network).
 param([switch]$Install, [string]$Filter = '*.test.js')
 $ErrorActionPreference = 'Stop'
+# 老猫美化版：与 build-folia-runtime.ps1 同一问题——pwsh 7 下 'Stop' 会把
+# npm 的 stderr 警告当成终止错误，真正的失败仍由 $LASTEXITCODE 判断。
+if ($PSVersionTable.PSVersion.Major -ge 7) { $PSNativeCommandErrorActionPreference = $false }
 $workspace = Split-Path (Split-Path (Split-Path $PSScriptRoot -Parent) -Parent) -Parent
 $deps = Join-Path $workspace 'build-artifacts\ui-test-deps'
 $api = Join-Path $deps 'node_modules\jsdom\lib\api.js'
@@ -11,7 +14,7 @@ if (-not (Test-Path $api)) {
         Write-Error "jsdom not found at $api. Run with -Install (npm install jsdom@26.1.0 into build-artifacts\ui-test-deps)."
     }
     New-Item -ItemType Directory -Force $deps | Out-Null
-    npm install --prefix $deps --no-save --no-audit --no-fund jsdom@26.1.0
+    npm install --prefix $deps --no-save --no-audit --no-fund --loglevel=error jsdom@26.1.0
     if ($LASTEXITCODE) { exit $LASTEXITCODE }
 }
 $env:LUME_JSDOM_PATH = $api

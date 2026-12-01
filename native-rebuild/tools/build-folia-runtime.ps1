@@ -5,6 +5,11 @@ param(
     [switch]$DependenciesOnly
 )
 $ErrorActionPreference = 'Stop'
+# 老猫美化版：pwsh 7 下 $ErrorActionPreference='Stop' 会把原生命令的 stderr
+# 当成终止错误（NativeCommandError）。npm ci 的弃用警告只是警告，
+# 不能让它在 $LASTEXITCODE 检查之前把脚本杀掉；真正的失败仍由
+# $LASTEXITCODE 判断。5.1 没有这个变量，用版本判断保护。
+if ($PSVersionTable.PSVersion.Major -ge 7) { $PSNativeCommandErrorActionPreference = $false }
 $sourceRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
 $repositoryRoot = Split-Path -Parent $sourceRoot
 $runtimeRoot = Join-Path $sourceRoot 'music-runtime'
@@ -43,7 +48,7 @@ if (Test-Path -LiteralPath $receipt) {
     $reuse = $previous.lockHash -eq $lockHash -and (Test-Path -LiteralPath (Join-Path $dependencyRoot 'node_modules\@koromix\koffi-win32-x64\package.json'))
 }
 if (-not $reuse) {
-    & $NodePath $npmCli ci --prefix $dependencyRoot --omit=dev --ignore-scripts --no-audit --no-fund *> (Join-Path $evidenceRoot 'npm-production-stage.log')
+    & $NodePath $npmCli ci --prefix $dependencyRoot --omit=dev --ignore-scripts --no-audit --no-fund --loglevel=error *> (Join-Path $evidenceRoot 'npm-production-stage.log')
     if ($LASTEXITCODE -ne 0) { Get-Content -LiteralPath (Join-Path $evidenceRoot 'npm-production-stage.log') -Tail 35; throw 'Locked production dependency install failed.' }
     @{ lockHash = $lockHash; nodeVersion = $nodeVersion } | ConvertTo-Json | Set-Content -LiteralPath $receipt -Encoding utf8
 }
