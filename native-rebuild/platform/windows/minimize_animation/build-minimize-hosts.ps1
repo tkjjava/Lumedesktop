@@ -24,8 +24,19 @@ foreach ($bits in $bitsList) {
     $machine = if ($bits -eq '32') { 'x86' } else { 'x64' }
     $testing = if ($IncludeVerification) { 'ON' } else { 'OFF' }
     $targets = if ($IncludeVerification) { 'LaomaoMinimizeHost lume-minimize-animation-runtime-test' } else { 'LaomaoMinimizeHost' }
-    $command = '""{0}" {1} >nul && set "VSLANG=1033" && cmake -S "{2}" -B "{3}" -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=cl -DBUILD_TESTING={4} && cmake --build "{3}" --target {5} --parallel 2"' -f $vcvars,$machine,$source,$build,$testing,$targets
-    & $env:COMSPEC /d /s /c $command *> $buildLog
+    $batch = Join-Path $output "minimize-build-$bits.bat"
+    # cmd.exe 收到 PowerShell 拼出来的命令串时会把带空格的 vcvars 路径
+    # 从空格处截断（pwsh 转义内嵌引号的方式与 cmd 的 /s /c 解析合不上，
+    # 外层引用的 pwsh 调用本身没问题，炸的是这里的内层 cmd 调用）。
+    # 改走临时批处理文件，引号原样落盘，不再经过命令行转义。
+    @(
+        '@echo off'
+        "call `"$vcvars`" $machine >nul"
+        'set "VSLANG=1033"'
+        "cmake -S `"$source`" -B `"$build`" -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=cl -DBUILD_TESTING=$testing"
+        "cmake --build `"$build`" --target $targets --parallel 2"
+    ) | Set-Content -LiteralPath $batch -Encoding ascii
+    & $env:COMSPEC /d /c "`"$batch`"" *> $buildLog
     if ($LASTEXITCODE -ne 0) {
         Get-Content -LiteralPath $buildLog -Tail 50
         throw "Minimize animation $bits-bit build failed. Full log: $buildLog"
