@@ -8,6 +8,10 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 if(MSVC)
   set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
   add_compile_definitions(_CRT_SECURE_NO_WARNINGS)
+  # 老猫美化版：VS 2026（MSVC 14.52）把 <experimental/coroutine> 改成硬报错；
+  # 项目是 C++17，C++/WinRT 头文件在 C++17 下走 experimental 分支。先用官方给的
+  # 压制宏恢复构建；升 C++20 走标准 <coroutine> 另起一轮再做。
+  add_compile_definitions(_SILENCE_EXPERIMENTAL_COROUTINE_DEPRECATION_WARNINGS)
 endif()
 
 include(CTest)
