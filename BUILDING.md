@@ -63,7 +63,7 @@ node --test tests/
 
 ## 4. 生成安装程序（可选）
 
-在线音乐运行库的源码位于 `native-rebuild/music-runtime/`，Folia 适配器原始源码、修改记录和许可保存在其 `vendor/` 下。生成运行库需要官方 Node.js 24.15.0，在 `native-rebuild/` 下运行：
+在线音乐运行库的源码位于 `native-rebuild/music-runtime/`，Folia 适配器原始源码、修改记录和许可保存在其 `vendor/` 下。生成运行库需要官方 Node.js 24.x（脚本按实测版本取官方 SHASUMS 校验），在 `native-rebuild/` 下运行：
 
 ```powershell
 .\tools\build-folia-runtime.ps1 -Destination ..\build-artifacts\music-runtime-stage -NodePath 'C:\Program Files\nodejs\node.exe'

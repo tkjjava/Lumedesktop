@@ -15,17 +15,20 @@ New-Item -ItemType Directory -Force -Path $evidenceRoot | Out-Null
 if ((Test-Path -LiteralPath $stage) -and @(Get-ChildItem -LiteralPath $stage -Force).Count -gt 0) {
     throw 'Destination is not empty. Choose a new stage directory; no files were removed.'
 }
-if (-not (Test-Path -LiteralPath $NodePath -PathType Leaf)) { throw 'Node.js 24.15.0 is required.' }
+if (-not (Test-Path -LiteralPath $NodePath -PathType Leaf)) { throw 'Node.js 24.x is required.' }
 $nodeVersion = (& $NodePath --version).Trim()
-if ($nodeVersion -ne 'v24.15.0') { throw "Expected Node v24.15.0, found $nodeVersion" }
-$nodeChecksums = Join-Path $evidenceRoot 'node-v24.15.0-SHASUMS256.txt'
-Invoke-WebRequest -Uri 'https://nodejs.org/dist/v24.15.0/SHASUMS256.txt' -OutFile $nodeChecksums
+# 老猫美化版：只要求主版本是 24。原版写死 v24.15.0，runner 上的 Node 24.x
+# 一打补丁就漂移（实测 24.22.3），每次都炸；校验用的 SHASUMS 与 LICENSE
+# 也跟着实测版本取，仍按官方发布校验安装的 node.exe，不降低校验强度。
+if ($nodeVersion -notmatch '^v24\.') { throw "Expected Node v24.x, found $nodeVersion" }
+$nodeChecksums = Join-Path $evidenceRoot "node-$nodeVersion-SHASUMS256.txt"
+Invoke-WebRequest -Uri "https://nodejs.org/dist/$nodeVersion/SHASUMS256.txt" -OutFile $nodeChecksums
 $nodeLine = Get-Content -LiteralPath $nodeChecksums | Where-Object { $_ -match '  win-x64/node.exe$' }
 if (@($nodeLine).Count -ne 1) { throw 'Official Node checksum is missing or ambiguous.' }
 $nodeHash = (Get-FileHash -LiteralPath $NodePath -Algorithm SHA256).Hash
 if ($nodeLine.Substring(0, 64) -ine $nodeHash) { throw 'Installed Node differs from the official Windows x64 binary.' }
-$nodeLicense = Join-Path $evidenceRoot 'NODE-v24.15.0-LICENSE.txt'
-Invoke-WebRequest -Uri 'https://raw.githubusercontent.com/nodejs/node/v24.15.0/LICENSE' -OutFile $nodeLicense
+$nodeLicense = Join-Path $evidenceRoot "NODE-$nodeVersion-LICENSE.txt"
+Invoke-WebRequest -Uri "https://raw.githubusercontent.com/nodejs/node/$nodeVersion/LICENSE" -OutFile $nodeLicense
 
 $npmCli = Join-Path (Split-Path -Parent $NodePath) 'node_modules\npm\bin\npm-cli.js'
 if (-not (Test-Path -LiteralPath $npmCli)) { throw 'Node npm CLI is required for locked production dependency staging.' }
