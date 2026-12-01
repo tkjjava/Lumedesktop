@@ -9,6 +9,8 @@ permissions:
 jobs:
   build-windows:
     runs-on: windows-2025
+    # 兜底：防止某一步无限挂住烧满 GitHub 单任务 6 小时上限
+    timeout-minutes: 90
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -40,7 +42,11 @@ jobs:
       - name: Test (non-blocking; some tests need a desktop/GPU)
         working-directory: native-rebuild
         continue-on-error: true
-        run: ctest --preset windows-release --output-on-failure
+        # 上轮教训：mpv 进程控制测试在无桌面 runner 上无限挂住，
+        # 步骤没超时、任务烧满 6 小时被平台取消，打包一步都没跑到。
+        # 单测最多 120 秒、整个步骤最多 15 分钟，超时算失败但不阻塞打包。
+        timeout-minutes: 15
+        run: ctest --preset windows-release --output-on-failure --timeout 120
 
       - name: Package installer (validation-only wallpaper runtime, no mpv)
         working-directory: native-rebuild
