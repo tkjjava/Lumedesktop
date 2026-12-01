@@ -94,7 +94,7 @@ HWND Surface(HWND owner) {
     struct Search { HWND owner, surface; } search{owner, nullptr};
     EnumWindows([](HWND window, LPARAM data) -> BOOL {
         auto& s = *reinterpret_cast<Search*>(data);
-        if (GetPropW(window, L"LumeGlassSurfaceOwner") == s.owner) { s.surface = window; return FALSE; }
+        if (GetPropW(window, L"LaomaoGlassSurfaceOwner") == s.owner) { s.surface = window; return FALSE; }
         return TRUE;
     }, reinterpret_cast<LPARAM>(&search));
     return search.surface;
@@ -378,7 +378,7 @@ int Scenario() {
     HWND manager = Window(L"LumeOriginalPageWindow", info.rcMonitor);
     ShowWindow(manager, SW_SHOWNOACTIVATE);
     HWND managerGlass = Window(L"LumeProbeManagerGlass", info.rcMonitor);
-    SetPropW(managerGlass, L"LumeGlassSurfaceOwner", manager);
+    SetPropW(managerGlass, L"LaomaoGlassSurfaceOwner", manager);
     SetWindowPos(managerGlass, manager, 0, 0, 0, 0, flags | SWP_SHOWWINDOW);
     ShowWindow(browser, SW_HIDE);
     ShowWindow(app, SW_HIDE);

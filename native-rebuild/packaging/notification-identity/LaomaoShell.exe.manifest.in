@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<assembly manifestVersion="1.0" xmlns="urn:schemas-microsoft-com:asm.v1">
+  <assemblyIdentity version="@LAOMAO_NOTIFICATION_IDENTITY_VERSION@" name="@LAOMAO_NOTIFICATION_IDENTITY_NAME@" />
+  <msix xmlns="urn:schemas-microsoft-com:msix.v1"
+        publisher="@LAOMAO_NOTIFICATION_IDENTITY_PUBLISHER_XML@"
+        packageName="@LAOMAO_NOTIFICATION_IDENTITY_NAME@"
+        applicationId="@LAOMAO_NOTIFICATION_IDENTITY_APP_ID@" />
+</assembly>

@@ -1,6 +1,6 @@
 # Shared by packaging and the Inno Setup callback. Only public certificate
 # selectors are accepted; the registered key provider owns the private key.
-function Initialize-LumeSigningPowerShellModules {
+function Initialize-LaomaoSigningPowerShellModules {
     # A Windows PowerShell child of pwsh/Inno can inherit a module search path
     # that omits its own system modules. Select this host's built-in modules
     # explicitly for certificates, hashing, JSON and file I/O, without relying
@@ -21,12 +21,12 @@ function Initialize-LumeSigningPowerShellModules {
     }
 }
 
-function Initialize-LumeSigningSecurityModule {
+function Initialize-LaomaoSigningSecurityModule {
     # Preserve the existing standalone provider probe entry point.
-    Initialize-LumeSigningPowerShellModules
+    Initialize-LaomaoSigningPowerShellModules
 }
 
-function Find-LumeSigningSdkTool {
+function Find-LaomaoSigningSdkTool {
     param([Parameter(Mandatory=$true)][string]$Name, [string]$ExplicitPath)
     if ($ExplicitPath) {
         $resolved = (Resolve-Path -LiteralPath $ExplicitPath -ErrorAction Stop).Path
@@ -46,7 +46,7 @@ function Find-LumeSigningSdkTool {
     throw "$Name was not found. Install the Windows SDK or provide its exact path."
 }
 
-function Assert-LumeSigningCertificate {
+function Assert-LaomaoSigningCertificate {
     param([Parameter(Mandatory=$true)]$Certificate)
     if (-not $Certificate.HasPrivateKey) { throw 'The code-signing certificate has no usable registered private-key provider.' }
     $now = Get-Date
@@ -68,13 +68,13 @@ function Assert-LumeSigningCertificate {
     try {
         $chain.ChainPolicy.RevocationMode = [Security.Cryptography.X509Certificates.X509RevocationMode]::Online
         # OidCollection.Add returns an index. Do not leak it into the caller's
-        # pipeline: New-LumeCodeSigningContext must return exactly one object.
+        # pipeline: New-LaomaoCodeSigningContext must return exactly one object.
         [void]$chain.ChainPolicy.ApplicationPolicy.Add([Security.Cryptography.Oid]::new('1.3.6.1.5.5.7.3.3'))
         if (-not $chain.Build($Certificate)) { throw 'The signing certificate does not have an already trusted, valid code-signing chain.' }
     } finally { $chain.Dispose() }
 }
 
-function New-LumeCodeSigningContext {
+function New-LaomaoCodeSigningContext {
     param(
         [Parameter(Mandatory=$true)][string]$CertificateThumbprint,
         [ValidateSet('CurrentUser','LocalMachine')][string]$CertificateStoreLocation = 'CurrentUser',
@@ -87,39 +87,39 @@ function New-LumeCodeSigningContext {
             $TimestampUrl.UserInfo -or -not $TimestampUrl.Host -or $TimestampUrl.Fragment) {
         throw 'TimestampUrl must be an HTTP(S) RFC 3161 endpoint without credentials or a fragment.'
     }
-    Initialize-LumeSigningPowerShellModules
+    Initialize-LaomaoSigningPowerShellModules
     $certificate = Get-Item -LiteralPath ("Cert:\$CertificateStoreLocation\My\$thumbprint") -ErrorAction Stop
-    Assert-LumeSigningCertificate $certificate
+    Assert-LaomaoSigningCertificate $certificate
     return [pscustomobject]@{
         Thumbprint = $thumbprint
         Subject = $certificate.Subject
         CertificateStoreLocation = $CertificateStoreLocation
         TimestampUrl = $TimestampUrl.AbsoluteUri
-        SignToolPath = Find-LumeSigningSdkTool 'signtool.exe' $SignToolPath
+        SignToolPath = Find-LaomaoSigningSdkTool 'signtool.exe' $SignToolPath
     }
 }
 
 function Get-LumeOwnedSigningFiles {
     # Explicit ownership allowlist. Pinned mpv, Microsoft and taskbar dependencies
     # must retain their original bytes and are never selected recursively.
-    return @('LumeLauncher.exe', 'LumeShell.exe', 'LumeMusicHost.exe', 'LumeIconHost.exe', 'LumeGlass.dll',
-        'LumeMinimizeHost32.exe', 'LumeMinimizeHost64.exe', 'LumeMinimizeHook32.dll', 'LumeMinimizeHook64.dll',
-        'LumeSetupShutdown.exe', 'lume-mpv-stream.dll')
+    return @('LaomaoLauncher.exe', 'LaomaoShell.exe', 'LaomaoMusicHost.exe', 'LaomaoIconHost.exe', 'LaomaoGlass.dll',
+        'LaomaoMinimizeHost32.exe', 'LaomaoMinimizeHost64.exe', 'LaomaoMinimizeHook32.dll', 'LaomaoMinimizeHook64.dll',
+        'LaomaoSetupShutdown.exe', 'laomao-mpv-stream.dll')
 }
 
-function Write-LumeSigningCMakeCache {
+function Write-LaomaoSigningCMakeCache {
     param([Parameter(Mandatory=$true)]$Context, [Parameter(Mandatory=$true)][string]$Path)
     # CMake bracket arguments preserve quotes, semicolons and Unicode in the DN.
     # Never splice the Subject into a shell command or a quoted CMake string.
     $delimiter = '===='
     while ($Context.Subject.Contains(']' + $delimiter + ']')) { $delimiter += '=' }
-    $content = 'set(LUME_NOTIFICATION_IDENTITY ON CACHE BOOL "" FORCE)' + "`n" +
-        'set(LUME_NOTIFICATION_IDENTITY_PUBLISHER [' + $delimiter + '[' + $Context.Subject + ']' + $delimiter +
+    $content = 'set(LAOMAO_NOTIFICATION_IDENTITY ON CACHE BOOL "" FORCE)' + "`n" +
+        'set(LAOMAO_NOTIFICATION_IDENTITY_PUBLISHER [' + $delimiter + '[' + $Context.Subject + ']' + $delimiter +
         '] CACHE STRING "Exact signing certificate Subject" FORCE)' + "`n"
     [IO.File]::WriteAllText([IO.Path]::GetFullPath($Path), $content, [Text.UTF8Encoding]::new($false))
 }
 
-function Assert-LumeSignedFile {
+function Assert-LaomaoSignedFile {
     param([Parameter(Mandatory=$true)][string]$Path, [Parameter(Mandatory=$true)]$Context)
     $resolved = (Resolve-Path -LiteralPath $Path -ErrorAction Stop).Path
     $signature = Get-AuthenticodeSignature -LiteralPath $resolved
@@ -157,7 +157,7 @@ function Invoke-LumeCodeSignFile {
         & $Context.SignToolPath @arguments | ForEach-Object { Write-Host $_ }
         if ($LASTEXITCODE -ne 0) { throw "SignTool signing failed ($LASTEXITCODE): $resolved" }
     }
-    $record = Assert-LumeSignedFile $resolved $Context
+    $record = Assert-LaomaoSignedFile $resolved $Context
     Add-Member -InputObject $record -NotePropertyName action -NotePropertyValue $(if ($reused) {'verified-existing'} else {'signed'})
     return $record
 }
@@ -171,7 +171,7 @@ function Assert-LumeRetainedSigningRecord {
             $Record.sha256 -notmatch '^[A-Fa-f0-9]{64}$' -or $Record.retainedSha256 -cne $Record.sha256) {
         throw 'The retained compiler input does not match its signing evidence.'
     }
-    $verified = Assert-LumeSignedFile -Path $retained -Context $Context
+    $verified = Assert-LaomaoSignedFile -Path $retained -Context $Context
     if ($verified.sha256 -cne $Record.sha256) { throw 'The retained signed compiler input was changed after its callback.' }
     return $verified
 }

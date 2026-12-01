@@ -25,7 +25,7 @@ if (-not $InstallDir) {
     foreach ($root in 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall', 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall', 'HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall') {
         $hit = Get-ChildItem $root -ErrorAction SilentlyContinue | Get-ItemProperty -ErrorAction SilentlyContinue |
             Where-Object { $_.DisplayName -like 'Lume*' -and $_.InstallLocation } | Select-Object -First 1
-        if ($hit) { $InstallDir = $hit.InstallLocation.TrimEnd('\'); Say ("Lume 版本: $($hit.DisplayVersion)"); break }
+        if ($hit) { $InstallDir = $hit.InstallLocation.TrimEnd('\'); Say ("老猫美化版本: $($hit.DisplayVersion)"); break }
     }
 }
 if (-not $InstallDir) { $InstallDir = 'D:\lume' }

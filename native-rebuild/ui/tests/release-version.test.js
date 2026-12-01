@@ -21,15 +21,15 @@ test('Windows numeric and display resource versions match the new release', () =
 });
 
 test('installer and package outputs cannot overwrite the accepted old installer', () => {
-  const installer = read('packaging/LumeSetup.iss');
+  const installer = read('packaging/LaomaoSetup.iss');
   assert.equal(installer.match(/^AppVersion=([\d.]+)/m)?.[1], version);
   assert.equal(installer.match(/^VersionInfoVersion=([\d.]+)/m)?.[1], version);
   assert.equal(installer.match(/^VersionInfoProductVersion=([\d.]+)/m)?.[1], version);
-  assert.ok(installer.includes(`"LumeSetup-${version}"`));
+  assert.ok(installer.includes(`"LaomaoSetup-${version}"`));
   const script = read('tests/scripts/package-original-pages.ps1');
-  assert.ok(script.includes(`$outputName = 'LumeSetup-${version}.exe'`));
-  assert.ok(script.includes(`previous-LumeSetup-${version}.exe`));
-  assert.doesNotMatch(script, /LumeSetup-1\.0\.2\.1/);
+  assert.ok(script.includes(`$outputName = 'LaomaoSetup-${version}.exe'`));
+  assert.ok(script.includes(`previous-LaomaoSetup-${version}.exe`));
+  assert.doesNotMatch(script, /LaomaoSetup-1\.0\.2\.1/);
 });
 
 test('settings, preview and HTTP client identities use the new release', () => {

@@ -120,18 +120,18 @@ void Scenarios(const fs::path& self, const fs::path& helper, const fs::path& roo
     }
     const auto target = root / L"installed Lume";
     const auto foreign = root / L"installed Lume-other";
-    CopyFixture(self, target / L"LumeShell.exe");
+    CopyFixture(self, target / L"LaomaoShell.exe");
     CopyFixture(self, target / L"wallpaper-runtime" / L"mpv.exe");
-    CopyFixture(self, foreign / L"LumeShell.exe");
+    CopyFixture(self, foreign / L"LaomaoShell.exe");
     CopyFixture(self, foreign / L"mpv.exe");
     Child otherShell, otherPlayer;
-    otherShell.Start(foreign / L"LumeShell.exe", L"--fixture stubborn " + Quoted(root / L"foreign-shell.ready"));
+    otherShell.Start(foreign / L"LaomaoShell.exe", L"--fixture stubborn " + Quoted(root / L"foreign-shell.ready"));
     otherPlayer.Start(foreign / L"mpv.exe", L"--fixture stubborn " + Quoted(root / L"foreign-player.ready"));
     Check(Ready(root / L"foreign-shell.ready") && Ready(root / L"foreign-player.ready"), "foreign fixtures ready");
     for (const auto* mode : {L"normal", L"legacy"}) {
         const auto marker = root / (std::wstring(mode) + L".ready");
         Child shell;
-        shell.Start(target / L"LumeShell.exe", L"--fixture " + std::wstring(mode) + L" " + Quoted(marker));
+        shell.Start(target / L"LaomaoShell.exe", L"--fixture " + std::wstring(mode) + L" " + Quoted(marker));
         Check(Ready(marker), "owned shell fixture ready");
         const auto started = GetTickCount64();
         const auto result = StopInstalledLume(target / L".", {1200, 1000});
@@ -142,7 +142,7 @@ void Scenarios(const fs::path& self, const fs::path& helper, const fs::path& roo
     }
     {
         Child shell, player;
-        shell.Start(target / L"LumeShell.exe", L"--fixture stubborn " + Quoted(root / L"stubborn.ready"));
+        shell.Start(target / L"LaomaoShell.exe", L"--fixture stubborn " + Quoted(root / L"stubborn.ready"));
         player.Start(target / L"wallpaper-runtime" / L"mpv.exe", L"--fixture stubborn " + Quoted(root / L"player.ready"));
         Check(Ready(root / L"stubborn.ready") && Ready(root / L"player.ready"), "unresponsive fixtures ready");
         const auto started = GetTickCount64();

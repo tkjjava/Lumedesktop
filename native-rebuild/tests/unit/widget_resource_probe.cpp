@@ -59,7 +59,7 @@ json DxgiProcessMemory(const char* phase,int round) {
     Microsoft::WRL::ComPtr<IDXGIFactory1> factory;
     auto status=create(__uuidof(IDXGIFactory1),reinterpret_cast<void**>(factory.GetAddressOf()));
     if(FAILED(status)){result["errorStage"]="create_factory";result["errorCode"]=status;return result;}
-    // LumeGlass selects EnumAdapters(0). Keep that exact scope; summing virtual
+    // LaomaoGlass selects EnumAdapters(0). Keep that exact scope; summing virtual
     // display adapters can count the same backing GPU allocations repeatedly.
     Microsoft::WRL::ComPtr<IDXGIAdapter1> adapter;
     status=factory->EnumAdapters1(0,adapter.GetAddressOf());
@@ -209,7 +209,7 @@ int Run(const std::filesystem::path& phase,int rounds,DWORD dwell,
     Check(!std::filesystem::exists(config),"fresh private probe configuration required");
     Check(std::filesystem::create_directory(config),"private configuration directory");
     ProcessTreeAccounting processTree;
-    HMODULE glass=LoadLibraryW(L"LumeGlass.dll");
+    HMODULE glass=LoadLibraryW(L"LaomaoGlass.dll");
     Check(glass!=nullptr,"shared material library");
     LumeMaterialStatisticsFn statistics=nullptr;
     const auto entry=GetProcAddress(glass,"LumeMaterialStatistics");

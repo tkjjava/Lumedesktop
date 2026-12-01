@@ -44,7 +44,7 @@ HWND Surface(HWND owner) {
         DWORD process = 0;
         GetWindowThreadProcessId(window, &process);
         if (process == GetCurrentProcessId() &&
-            GetPropW(window, L"LumeGlassSurfaceOwner") == value.owner) {
+            GetPropW(window, L"LaomaoGlassSurfaceOwner") == value.owner) {
             value.result = window;
             return FALSE;
         }
@@ -235,7 +235,7 @@ void CheckLayer(const std::array<HWND, 3>& owners, HWND manager, const char* sta
             for (const auto actual : owners) {
                 HWND actualGlass = nullptr;
                 for (const auto candidate : fixedOrder) {
-                    if (GetPropW(candidate, L"LumeGlassSurfaceOwner") == actual) { actualGlass = candidate; break; }
+                    if (GetPropW(candidate, L"LaomaoGlassSurfaceOwner") == actual) { actualGlass = candidate; break; }
                 }
                 std::cerr << "fixed pair: owner=" << actual << " ownerRank=" << fixedRank(actual)
                           << " glass=" << actualGlass << " glassRank=" << fixedRank(actualGlass)
@@ -253,7 +253,7 @@ void CheckLayer(const std::array<HWND, 3>& owners, HWND manager, const char* sta
                 wchar_t name[96]{}; GetClassNameW(actual, name, 96); ++listed;
                 std::wcerr << L"fixed z: rank=" << fixedRank(actual) << L" hwnd=" << actual << L" class=" << name
                            << L" owner=" << GetWindow(actual, GW_OWNER)
-                           << L" materialOwner=" << GetPropW(actual, L"LumeGlassSurfaceOwner") << L'\n';
+                           << L" materialOwner=" << GetPropW(actual, L"LaomaoGlassSurfaceOwner") << L'\n';
             }
             if (omitted) std::cerr << "fixed z: omitted visible own windows=" << omitted << '\n';
             std::cerr << "layer violation at " << stage << ": widget=" << owner
@@ -278,7 +278,7 @@ void CheckLayer(const std::array<HWND, 3>& owners, HWND manager, const char* sta
                 wchar_t name[96]{}; GetClassNameW(actual, name, 96);
                 std::wcerr << L"z " << actual << L" " << name << L" visible=" << IsWindowVisible(actual)
                            << L" owner=" << GetWindow(actual, GW_OWNER)
-                           << L" materialOwner=" << GetPropW(actual, L"LumeGlassSurfaceOwner") << L'\n';
+                           << L" materialOwner=" << GetPropW(actual, L"LaomaoGlassSurfaceOwner") << L'\n';
             }
             throw std::runtime_error("a delayed widget or real glass surface crossed the manager");
         }
@@ -337,7 +337,7 @@ void Run() {
         }
         return calendar.MaterialState() == WidgetMaterialState::Ready &&
                Surface(calendar.Handle()) && IsWindowVisible(Surface(calendar.Handle()));
-    }, 10000), "real LumeGlass surfaces become ready and visible");
+    }, 10000), "real LaomaoGlass surfaces become ready and visible");
 
     FixtureWindow manager{CreateWindowExW(WS_EX_APPWINDOW, L"LumeOriginalPageWindow",
         L"Isolated manager", WS_POPUP | WS_SYSMENU | WS_MINIMIZEBOX | WS_VISIBLE,

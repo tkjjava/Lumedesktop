@@ -5,7 +5,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: transparent;
   user-select: none; -webkit-user-select: none; }
 /* Over Lume's glass the page only adds a light veil for legibility; without it, an opaque panel. */
 body[data-material="solid"] { background: #1e1e22; }
-/* No veil: the glass is the Dock's own LumeGlass, unchanged. */
+/* No veil: the glass is the Dock's own LaomaoGlass, unchanged. */
 body[data-material="liquid"], body[data-material="frosted"] { background: transparent; }
 body[data-material="liquid"] .cc-tile, body[data-material="frosted"] .cc-tile { box-shadow: inset 0 0 0 1px rgba(255,255,255,.06); }
 button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; }

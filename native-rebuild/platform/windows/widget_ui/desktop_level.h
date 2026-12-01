@@ -500,7 +500,7 @@ public:
         if (window_) return true;
         if (current_) return false;
         WNDCLASSEXW wc{}; wc.cbSize = sizeof(wc); wc.hInstance = instance;
-        wc.lpfnWndProc = Procedure; wc.lpszClassName = L"LumeDesktopLevelWatch";
+        wc.lpfnWndProc = Procedure; wc.lpszClassName = L"老猫美化LevelWatch";
         if (!RegisterClassExW(&wc) && GetLastError() != ERROR_CLASS_ALREADY_EXISTS) return false;
         taskbarCreated_ = RegisterWindowMessageW(L"TaskbarCreated");
         // HWND_MESSAGE would not receive Explorer's TaskbarCreated broadcast.

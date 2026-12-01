@@ -15,7 +15,7 @@ public:
     using Destroy = void (*)(void*) noexcept;
     struct Statistics { unsigned total=0,active=0,pending=0,cleaning=0;bool ready=false; };
 
-    // The production callbacks pin only LumeGlass.dll and establish the same
+    // The production callbacks pin only LaomaoGlass.dll and establish the same
     // process-lifetime MTA lease used by material workers. Tests supply their
     // own callbacks, rather than treating an EXE as a pinnable material DLL.
     CaptureRetirementQueue(Prepare pinModule,Prepare initializeWorker)

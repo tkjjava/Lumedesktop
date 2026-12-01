@@ -261,7 +261,7 @@ export function wallpaperEngagementError(error) {
     case "LIKE_FAILED":
       return t("喜欢操作失败，请稍后重试","Like operation failed. Please try again later.");
     case "AUTH_REQUIRED":
-      return t("登录 Lume 后可喜欢壁纸","Sign in to Lume to like wallpapers");
+      return t("登录老猫美化 后可喜欢壁纸","Sign in to Laomao to like wallpapers");
     case "DOWNLOAD_STATS_FAILED":
       return t("壁纸已下载，下载数量记录失败","Wallpaper downloaded, but recording the download count failed.");
     case "DOWNLOAD_STATS_QUOTA":

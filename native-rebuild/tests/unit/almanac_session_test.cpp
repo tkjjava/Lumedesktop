@@ -22,7 +22,7 @@ int main(){
     using lume::ui::PageCommand;
     Expect(lume::ui::ParsePageCommand(L"v1|almanac|enabled|true")==PageCommand::AlmanacEnable,"strict almanac command");
     Expect(SUCCEEDED(CoInitializeEx(nullptr,COINIT_APARTMENTTHREADED)),"COM");
-    HMODULE glass=LoadLibraryW(L"LumeGlass.dll");Expect(glass!=nullptr,"shared material library");
+    HMODULE glass=LoadLibraryW(L"LaomaoGlass.dll");Expect(glass!=nullptr,"shared material library");
     auto address=GetProcAddress(glass,"LumeMaterialStatistics");LumeMaterialStatisticsFn statistics=nullptr;
     std::memcpy(&statistics,&address,sizeof(statistics));Expect(statistics!=nullptr,"material diagnostics");
     const auto stats=[&]{LumeMaterialStatisticsData value{};value.size=sizeof(value);Expect(statistics(&value)!=0,"read material diagnostics");return value;};

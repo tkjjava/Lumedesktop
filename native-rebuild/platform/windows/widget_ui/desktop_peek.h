@@ -8,7 +8,7 @@ namespace lume::platform::windows::desktop_peek {
 // The documented contract supports setting this attribute. Keep our successful
 // setting on the HWND so a worker-owned glass surface can inherit it without
 // relying on DwmGetWindowAttribute supporting this set-only attribute.
-inline constexpr wchar_t ExcludedProp[] = L"LumeDesktopPeekExcluded";
+inline constexpr wchar_t ExcludedProp[] = L"老猫美化PeekExcluded";
 inline bool Excluded(HWND window) {
     return window && GetPropW(window, ExcludedProp) != nullptr;
 }

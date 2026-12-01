@@ -36,7 +36,7 @@ SetWindowPlacement 和 WM_SYSCOMMAND 的覆盖，不能仅据 API 文档宣称�
   宿主可将自己的枚举映射为 Preferences 后调用 Apply；另有
   `HandleMessage(std::wstring_view)` 解析独立测试使用的专属规范协议。
 - 本目录 `CMakeLists.txt`：可 `add_subdirectory`，也可独立配置验证。产物为
-  `LumeMinimizeHost64.exe` 与 `LumeMinimizeHook64.dll`（32 位构建对应 32 后缀）。
+  `LaomaoMinimizeHost64.exe` 与 `LaomaoMinimizeHook64.dll`（32 位构建对应 32 后缀）。
 
 默认值以 `core/minimize_animation/minimize_animation.h` 为准：450ms，restore=true，
 launch=true（"展开动画"，1.0.6 起默认开启；已有配置文件保持原值），multiMonitor=false，
@@ -93,7 +93,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File native-rebuild/platform/wind
 主项目需将 `lume-minimize-animation-session` 链入宿主，并让产品目标依赖
 `lume-minimize-animation-payload`。本模块已定义这个 `ALL` 目标，并让会话库
 依赖它；它包含原生 Host/DLL、另一位数配套和两份许可／来源文件。顶层可以
-显式添加 `add_dependencies(LumeShell lume-minimize-animation-payload)`，无须再
+显式添加 `add_dependencies(LaomaoShell lume-minimize-animation-payload)`，无须再
 定义一份 x86 构建规则。独立子构建不创建这个双位数目标，避免递归构建。
 
 本轮复用了临时 GNU x64 `minimize-animation-verification/mingw` 和 MSVC x86

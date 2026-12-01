@@ -379,7 +379,7 @@ int main() {
     auto* argv = CommandLineToArgvW(GetCommandLineW(), &argc);
     if (!argv || argc != 3) {
         if (argv) LocalFree(argv);
-        std::cerr << "Usage: lume-music-resource-probe <new-output-directory> <LumeMusicHost.exe>\n";
+        std::cerr << "Usage: lume-music-resource-probe <new-output-directory> <LaomaoMusicHost.exe>\n";
         return 1;
     }
     const fs::path requested(argv[1]), executable(argv[2]);
@@ -390,13 +390,13 @@ int main() {
     int result = 1;
     try {
         const auto host = fs::canonical(executable);
-        Check(fs::is_regular_file(host) && _wcsicmp(host.filename().c_str(), L"LumeMusicHost.exe") == 0,
-            "an existing LumeMusicHost.exe is required");
+        Check(fs::is_regular_file(host) && _wcsicmp(host.filename().c_str(), L"LaomaoMusicHost.exe") == 0,
+            "an existing LaomaoMusicHost.exe is required");
         directory = fs::absolute(requested);
         Check(fs::create_directory(directory), "output must be a new directory with an existing parent");
         created = true;
         fs::current_path(directory); // The real host inherits only this isolated working directory.
-        report = {{"status", "running"}, {"scope", "MusicSession + MusicDesktopSession/Controls + real LumeMusicHost"},
+        report = {{"status", "running"}, {"scope", "MusicSession + MusicDesktopSession/Controls + real LaomaoMusicHost"},
             {"fixture", "120-second local silent PCM WAV, 48000 Hz, stereo, 16 bit; NOT online playback"},
             {"managerWebViewIncluded", false}, {"accountsOrProvidersUsed", false},
             {"settingsPath", (directory / L"music-widget.json").u8string()}, {"host", host.u8string()},

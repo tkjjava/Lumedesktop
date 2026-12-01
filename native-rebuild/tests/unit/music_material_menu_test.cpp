@@ -98,7 +98,7 @@ int main() {
         prefs.enabled = true; prefs.frosted = true;
         // This is a native menu/intent integration test. Retain the real
         // material submenu and Configure path while keeping its background a
-        // solid fixture, so no unrelated LumeGlass capture worker is started
+        // solid fixture, so no unrelated LaomaoGlass capture worker is started
         // on a desktop that deliberately has no interactive display.
         prefs.solid = true;
         Expect(controls.Configure(prefs) && controls.Show(),"show music controls only on the isolated desktop");

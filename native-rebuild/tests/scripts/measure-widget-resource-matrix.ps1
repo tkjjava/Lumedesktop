@@ -13,7 +13,7 @@ Set-StrictMode -Version Latest
 $BuildDirectory=(Resolve-Path -LiteralPath $BuildDirectory).Path
 if(Test-Path -LiteralPath $OutputDirectory){throw 'Every widget matrix needs a fresh output directory.'}
 $probe=Join-Path $BuildDirectory 'lume-widget-resource-probe.exe'
-$material=Join-Path $BuildDirectory 'LumeGlass.dll'
+$material=Join-Path $BuildDirectory 'LaomaoGlass.dll'
 if(-not(Test-Path -LiteralPath $probe)-or -not(Test-Path -LiteralPath $material)) {
     throw 'Build lume-widget-resource-probe and lume-material-dll before running the matrix.'
 }
@@ -24,7 +24,7 @@ $null=New-Item -ItemType Directory -Path $runtime
 # All five modes use the same binaries, even if a later build updates release/.
 Copy-Item -LiteralPath $probe -Destination $runtime
 Get-ChildItem -LiteralPath $BuildDirectory -Filter '*.dll' -File|Copy-Item -Destination $runtime
-$iconHost=Join-Path $BuildDirectory 'LumeIconHost.exe'
+$iconHost=Join-Path $BuildDirectory 'LaomaoIconHost.exe'
 if(Test-Path -LiteralPath $iconHost){Copy-Item -LiteralPath $iconHost -Destination $runtime}
 $hashes=@(Get-ChildItem -LiteralPath $runtime -File|Sort-Object Name|ForEach-Object {
     [pscustomobject]@{name=$_.Name;bytes=$_.Length;sha256=(Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash}

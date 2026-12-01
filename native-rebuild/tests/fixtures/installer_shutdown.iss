@@ -14,8 +14,8 @@ OutputBaseFilename=installer-shutdown-verification
 Compression=lzma2
 
 [Files]
-Source: "{#ShutdownHelperFile}"; DestDir: "{tmp}"; DestName: "LumeSetupShutdown.exe"; Flags: dontcopy
-Source: "{#ReplacementFile}"; DestDir: "{app}"; DestName: "LumeShell.exe"; Flags: ignoreversion
+Source: "{#ShutdownHelperFile}"; DestDir: "{tmp}"; DestName: "LaomaoSetupShutdown.exe"; Flags: dontcopy
+Source: "{#ReplacementFile}"; DestDir: "{app}"; DestName: "LaomaoShell.exe"; Flags: ignoreversion
 
 [Code]
 #include ShutdownCode

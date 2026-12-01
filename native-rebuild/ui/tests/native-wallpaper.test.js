@@ -124,8 +124,8 @@ test("validated recording notices are delivered without reducing wallpaper succe
 const engagementFeedback=[
   ["WALLPAPER_STATS_UNAVAILABLE","统计暂不可用，请稍后重试","Statistics are unavailable. Please try again later."],
   ["WALLPAPER_LIKE_FAILED","喜欢操作失败，请稍后重试","Like operation failed. Please try again later."],
-  ["AUTH_REQUIRED","登录 Lume 后可喜欢壁纸","Sign in to Lume to like wallpapers"],
-  ["WALLPAPER_AUTH_REQUIRED","登录 Lume 后可喜欢壁纸","Sign in to Lume to like wallpapers"],
+  ["AUTH_REQUIRED","登录老猫美化 后可喜欢壁纸","Sign in to Laomao to like wallpapers"],
+  ["WALLPAPER_AUTH_REQUIRED","登录老猫美化 后可喜欢壁纸","Sign in to Laomao to like wallpapers"],
   ["WALLPAPER_DOWNLOAD_STATS_FAILED","壁纸已下载，下载数量记录失败","Wallpaper downloaded, but recording the download count failed."],
   ["DOWNLOAD_STATS_FAILED","壁纸已下载，下载数量记录失败","Wallpaper downloaded, but recording the download count failed."],
   ["WALLPAPER_DOWNLOAD_STATS_QUOTA","壁纸已下载，下载数量记录受服务端每日额度限制","Wallpaper downloaded, but recording the download count is limited by the server's daily quota."],

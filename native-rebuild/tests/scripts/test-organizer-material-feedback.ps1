@@ -37,14 +37,14 @@ if ((Split-Path $compiler -Leaf) -match '^(cl|clang-cl)(\.exe)?$') {
     $compilerArguments = @(
         '/nologo','/std:c++17','/LD','/MT','/EHsc','/W4','/WX',
         '/DUNICODE','/D_UNICODE','/DWIN32_LEAN_AND_MEAN','/DNOMINMAX',
-        "/I$sourceRoot", $fixtureSource, "/Fo$fixtureRoot\", "/Fe$fixtureRoot\LumeGlass.dll",
+        "/I$sourceRoot", $fixtureSource, "/Fo$fixtureRoot\", "/Fe$fixtureRoot\LaomaoGlass.dll",
         '/link','user32.lib'
     )
 } else {
     $compilerArguments = @(
         '-std=c++17','-shared','-static','-Wall','-Wextra','-Wpedantic','-Werror',
         '-DUNICODE','-D_UNICODE','-DWIN32_LEAN_AND_MEAN','-DNOMINMAX',
-        '-I', $sourceRoot, $fixtureSource, '-o', (Join-Path $fixtureRoot 'LumeGlass.dll'), '-luser32'
+        '-I', $sourceRoot, $fixtureSource, '-o', (Join-Path $fixtureRoot 'LaomaoGlass.dll'), '-luser32'
     )
     $compilerArguments += if ($Configuration -eq 'debug') { '-g' } else { '-O2' }
 }

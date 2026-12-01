@@ -62,7 +62,7 @@ public static string Title(System.IntPtr h) {
 '@
 
 function Get-LumeProcessCounts {
-    # Count only WebView2 processes that descend from LumeShell. Other apps on
+    # Count only WebView2 processes that descend from LaomaoShell. Other apps on
     # the machine also use WebView2, so a system-wide count is meaningless.
     param([int]$RootPid)
     $all = Get-CimInstance Win32_Process -ErrorAction SilentlyContinue
@@ -98,8 +98,8 @@ function Get-GpuMemory {
     }
 }
 
-$shell = Get-Process -Name LumeShell -ErrorAction SilentlyContinue | Select-Object -First 1
-if (-not $shell) { Write-Host 'LumeShell is not running'; exit 1 }
+$shell = Get-Process -Name LaomaoShell -ErrorAction SilentlyContinue | Select-Object -First 1
+if (-not $shell) { Write-Host 'LaomaoShell is not running'; exit 1 }
 
 if (-not $OutputDirectory) {
     $root = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
@@ -110,7 +110,7 @@ $file = Join-Path $OutputDirectory 'health.jsonl'
 
 $pidSample = $shell.Id
 $handle = [LumeHealth.Native]::OpenProcess(0x1000, $false, $pidSample)
-if ($handle -eq [IntPtr]::Zero) { Write-Host 'Cannot open LumeShell process'; exit 1 }
+if ($handle -eq [IntPtr]::Zero) { Write-Host 'Cannot open LaomaoShell process'; exit 1 }
 
 $watch = [Diagnostics.Stopwatch]::StartNew()
 $previousCpu = $null
@@ -126,7 +126,7 @@ try {
     do {
         $at = $watch.Elapsed.TotalSeconds
         $process = Get-Process -Id $pidSample -ErrorAction SilentlyContinue
-        if (-not $process) { Write-Host 'LumeShell exited'; break }
+        if (-not $process) { Write-Host 'LaomaoShell exited'; break }
 
         $cpuSeconds = $null
         $c = [long]0; $e = [long]0; $k = [long]0; $u = [long]0

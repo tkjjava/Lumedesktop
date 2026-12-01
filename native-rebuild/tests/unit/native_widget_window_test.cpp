@@ -505,22 +505,22 @@ int DesktopLevelRegression(){
 }
 int GlassPairRegression(){
     WNDCLASSEXW type{};type.cbSize=sizeof(type);type.hInstance=GetModuleHandleW(nullptr);type.lpfnWndProc=DefWindowProcW;
-    type.lpszClassName=L"LumeGlassPairOwnerTest";Expect(RegisterClassExW(&type)!=0,"register pair owner");
+    type.lpszClassName=L"LaomaoGlassPairOwnerTest";Expect(RegisterClassExW(&type)!=0,"register pair owner");
     const HWND owner=CreateWindowExW(WS_EX_TOOLWINDOW|WS_EX_NOACTIVATE,type.lpszClassName,L"",WS_POPUP|WS_VISIBLE,
         0,0,1,1,nullptr,nullptr,type.hInstance,nullptr);
-    Expect(owner&&SetPropW(owner,L"LumeDesktopWidget",reinterpret_cast<HANDLE>(1)),"create pair owner");
+    Expect(owner&&SetPropW(owner,L"老猫美化Widget",reinterpret_cast<HANDLE>(1)),"create pair owner");
     type.lpszClassName=L"LumeSharedGlassPairTest";Expect(RegisterClassExW(&type)!=0,"register pair glass");
     const HWND glass=CreateWindowExW(WS_EX_TOOLWINDOW|WS_EX_NOACTIVATE,type.lpszClassName,L"",WS_POPUP|WS_VISIBLE,
         0,0,1,1,nullptr,nullptr,type.hInstance,nullptr);
-    Expect(glass&&SetPropW(glass,L"LumeGlassSurfaceOwner",owner),"create owned glass stand-in");
+    Expect(glass&&SetPropW(glass,L"LaomaoGlassSurfaceOwner",owner),"create owned glass stand-in");
     desktop_level::Place(owner,false);
     const bool initial=Below(glass,owner);
     SetWindowPos(glass,HWND_TOP,0,0,0,0,SWP_NOMOVE|SWP_NOSIZE|SWP_NOACTIVATE);
     const bool displaced=Below(owner,glass);
     desktop_level::Place(owner,false);
     const bool repaired=Below(glass,owner);
-    RemovePropW(glass,L"LumeGlassSurfaceOwner");DestroyWindow(glass);
-    RemovePropW(owner,L"LumeDesktopWidget");DestroyWindow(owner);
+    RemovePropW(glass,L"LaomaoGlassSurfaceOwner");DestroyWindow(glass);
+    RemovePropW(owner,L"老猫美化Widget");DestroyWindow(owner);
     if(!initial||!displaced||!repaired)std::cerr<<"FAIL: desktop restack repairs an inverted foreground/glass pair\n";
     return initial&&displaced&&repaired?0:1;
 }
@@ -549,7 +549,7 @@ int ManagerCeilingRegression(){
     type.lpszClassName=L"LumeSharedManagerSurfaceTest";Expect(RegisterClassExW(&type)!=0,"register manager glass");
     const HWND glass=CreateWindowExW(WS_EX_TOOLWINDOW|WS_EX_NOACTIVATE,type.lpszClassName,L"",WS_POPUP|WS_VISIBLE,
         0,0,1,1,nullptr,nullptr,type.hInstance,nullptr);
-    Expect(glass&&SetPropW(glass,L"LumeGlassSurfaceOwner",manager),"create manager glass");
+    Expect(glass&&SetPropW(glass,L"LaomaoGlassSurfaceOwner",manager),"create manager glass");
     Expect(!desktop_level::InDesktopLayer(glass),"manager glass is not a desktop widget surface");
     SetWindowPos(glass,manager,0,0,0,0,SWP_NOMOVE|SWP_NOSIZE|SWP_NOACTIVATE);
     desktop_level::Place(widget.Handle(),false);
@@ -729,7 +729,7 @@ int main(int argc,char** argv){
         std::cout<<"widget DPI awareness before="<<initialAwareness
             <<" after="<<GetAwarenessFromDpiAwarenessContext(GetThreadDpiAwarenessContext())<<'\n';
     if(argc==2&&std::string(argv[1])=="--compatible-fallback"){
-        Expect(!GetModuleHandleW(L"LumeGlass.dll"),"fallback probe starts without material DLL");
+        Expect(!GetModuleHandleW(L"LaomaoGlass.dll"),"fallback probe starts without material DLL");
         const auto previous=GetThreadDesktop(GetCurrentThreadId());
         const auto name=L"LumeFallbackTest-"+std::to_wstring(GetCurrentProcessId());
         const auto desktop=CreateDesktopW(name.c_str(),nullptr,nullptr,0,GENERIC_ALL,nullptr);
@@ -743,7 +743,7 @@ int main(int argc,char** argv){
             auto prefs=lume::widget::Defaults(limits);prefs.enabled=true;
             Expect(window.Configure(prefs)&&window.Start(),"real widget starts when capture backend is unavailable");
             for(int i=0;i<30;++i){MSG m{};while(PeekMessageW(&m,nullptr,0,0,PM_REMOVE)){TranslateMessage(&m);DispatchMessageW(&m);}Sleep(5);}
-            Expect(window.MaterialState()==WidgetMaterialState::TransparentFallback&&!GetModuleHandleW(L"LumeGlass.dll"),"missing backend reports transparent fallback");
+            Expect(window.MaterialState()==WidgetMaterialState::TransparentFallback&&!GetModuleHandleW(L"LaomaoGlass.dll"),"missing backend reports transparent fallback");
             RECT size{};GetClientRect(window.Handle(),&size);BITMAPINFO info{};info.bmiHeader.biSize=sizeof(BITMAPINFOHEADER);
             info.bmiHeader.biWidth=size.right;info.bmiHeader.biHeight=-size.bottom;info.bmiHeader.biPlanes=1;info.bmiHeader.biBitCount=32;
             void* bits=nullptr;const auto dc=CreateCompatibleDC(nullptr);const auto dib=CreateDIBSection(dc,&info,DIB_RGB_COLORS,&bits,nullptr,0);const auto old=SelectObject(dc,dib);
@@ -805,7 +805,7 @@ int main(int argc,char** argv){
     }
     Expect(argc==1,"Usage: lume-native-widget-window-test [--snap-dedup|--snap-handoff|--snap-release|--snap-system-release|--snap-dpi-anchor|--capture-presentation <directory>]");
     Expect(SnapRegression(false)==0&&SnapRegression(true)==0,"snap redraw and interaction handoff regressions");
-    HMODULE glass=LoadLibraryW(L"LumeGlass.dll");Expect(glass!=nullptr,"shared glass library");
+    HMODULE glass=LoadLibraryW(L"LaomaoGlass.dll");Expect(glass!=nullptr,"shared glass library");
     auto address=GetProcAddress(glass,"LumeMaterialStatistics");LumeMaterialStatisticsFn statistics=nullptr;
     std::memcpy(&statistics,&address,sizeof(statistics));Expect(statistics!=nullptr,"statistics export");
     const auto stats=[&]{LumeMaterialStatisticsData s{};s.size=sizeof(s);Expect(statistics(&s)!=0,"material statistics");return s;};

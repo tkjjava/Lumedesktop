@@ -5,7 +5,7 @@
 #include <iostream>
 
 // The island's liquid and frosted glass must actually appear: a visible
-// LumeGlass surface directly below the island, covering the capsule.
+// LaomaoGlass surface directly below the island, covering the capsule.
 using namespace lume;
 using platform::windows::IslandDisplay;
 using platform::windows::IslandMaterial;
@@ -16,7 +16,7 @@ struct Surface{HWND owner;HWND found;};
 HWND GlassOf(HWND owner){
     Surface s{owner,nullptr};
     EnumWindows([](HWND w,LPARAM l)->BOOL{auto& s=*reinterpret_cast<Surface*>(l);
-        if(GetPropW(w,L"LumeGlassSurfaceOwner")==reinterpret_cast<HANDLE>(s.owner)){s.found=w;return FALSE;}return TRUE;},reinterpret_cast<LPARAM>(&s));
+        if(GetPropW(w,L"LaomaoGlassSurfaceOwner")==reinterpret_cast<HANDLE>(s.owner)){s.found=w;return FALSE;}return TRUE;},reinterpret_cast<LPARAM>(&s));
     return s.found;
 }
 bool GlassShown(HWND island){

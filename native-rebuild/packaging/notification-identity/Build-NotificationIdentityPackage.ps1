@@ -51,7 +51,7 @@ $external=$manifest.SelectSingleNode('/p:Package/p:Properties/uap10:AllowExterna
 $capability=$manifest.SelectSingleNode('/p:Package/p:Capabilities/uap3:Capability[@Name="userNotificationListener"]',$ns)
 $borderlessCapability=$manifest.SelectSingleNode('/p:Package/p:Capabilities/uap11:Capability[@Name="graphicsCaptureWithoutBorder"]',$ns)
 if (-not $identity -or $identity.GetAttribute('Name') -cne 'Lume.Desktop.NotificationIdentity' -or
-    -not $app -or $app.GetAttribute('Id') -cne 'LumeShell' -or $app.GetAttribute('Executable') -cne 'LumeShell.exe' -or
+    -not $app -or $app.GetAttribute('Id') -cne 'LaomaoShell' -or $app.GetAttribute('Executable') -cne 'LaomaoShell.exe' -or
     -not $external -or $external.InnerText -cne 'true' -or -not $capability -or -not $borderlessCapability) {
     throw 'The generated manifest is not the expected Lume notification identity.'
 }

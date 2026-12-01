@@ -1058,7 +1058,7 @@ struct DesktopApplication::State {
         if(signature.empty()||!diagnosticTray||options.verification||exiting)return;
         std::string titles;
         for(const auto& check:checks)if(check.status==CheckStatus::Problem)titles+=(titles.empty()?"":"、")+check.title;
-        diagnosticTray->ShowNotice(L"Lume 自检发现问题",Wide("“"+titles+"”可能无法正常工作。点击查看原因和解决办法。"));
+        diagnosticTray->ShowNotice(L"老猫美化自检发现问题",Wide("“"+titles+"”可能无法正常工作。点击查看原因和解决办法。"));
     }
     void DrainReport() {
         const auto result=diagnosticJobs.Drain();
@@ -1529,7 +1529,7 @@ int RunDesktopApplication(HINSTANCE instance){
     if(const auto dataRoot=lume::platform::windows::GetUserDataRootPath();!dataRoot.empty())
         lume::platform::windows::diag::Initialize(std::filesystem::u8path(dataRoot)/L"Diagnostics");
     lume::platform::windows::diag::InstallCrashHandler();
-    lume::platform::windows::diag::Log("app",std::string("Lume ")+lume::application_settings::CurrentVersion+" started"+
+    lume::platform::windows::diag::Log("app",std::string("老猫美化 ")+lume::application_settings::CurrentVersion+" started"+
         (launch.kind==lume::platform::windows::ShellLaunchKind::TrayOnly?" at sign-in (tray only)":"")+", pid "+std::to_string(GetCurrentProcessId()));
     // The environment once per run, off the startup path.
     std::thread([]{
@@ -1588,7 +1588,7 @@ int RunDesktopApplication(HINSTANCE instance){
         executable.resize(executableLength);
         options.taskbarPaths.payloadRoot=std::filesystem::path(executable).parent_path()/L"taskbar-runtime";
         options.wallpaperOptions.executable=(std::filesystem::path(executable).parent_path()/L"wallpaper-runtime"/L"mpv.exe").wstring();
-        options.music.executable=(std::filesystem::path(executable).parent_path()/L"LumeMusicHost.exe").wstring();
+        options.music.executable=(std::filesystem::path(executable).parent_path()/L"LaomaoMusicHost.exe").wstring();
     }
     // 音符律动 melody analysis: whole-song decode and analysis on the session worker.
     options.music.analyzeScore=[](const std::string& source,const std::function<bool()>& cancelled){

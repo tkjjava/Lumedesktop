@@ -123,7 +123,7 @@ int MaterialUnavailable(){
 }
 int MaterialFeedback(){
     using ui::PageCommand;using namespace platform::windows;
-    const auto module=LoadLibraryW(L"LumeGlass.dll");Expect(module!=nullptr,"isolated material fixture loads");
+    const auto module=LoadLibraryW(L"LaomaoGlass.dll");Expect(module!=nullptr,"isolated material fixture loads");
     using SetStatus=int (__cdecl*)(HWND,const LumeMaterialStatus*);
     const auto setStatus=Resolve<SetStatus>(module,"LumeOrganizerMaterialFixtureSetStatus");
     const auto statistics=Resolve<LumeMaterialStatisticsFn>(module,"LumeMaterialStatistics");
@@ -850,7 +850,7 @@ int main(int argc,char** argv){
         unsigned count=0;
         EnumWindows([](HWND hwnd,LPARAM data)->BOOL{
             DWORD process=0;GetWindowThreadProcessId(hwnd,&process);
-            if(process==GetCurrentProcessId()&&GetPropW(hwnd,L"LumeDesktopWidget"))
+            if(process==GetCurrentProcessId()&&GetPropW(hwnd,L"老猫美化Widget"))
                 ++*reinterpret_cast<unsigned*>(data);
             return TRUE;
         },reinterpret_cast<LPARAM>(&count));

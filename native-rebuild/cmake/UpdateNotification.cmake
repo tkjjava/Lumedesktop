@@ -59,12 +59,12 @@ if(BUILD_TESTING)
   add_executable(lume-update-presenter-test "${_update_notification_root}/tests/unit/update_presenter_test.cpp")
   target_link_libraries(lume-update-presenter-test PRIVATE lume-update-presenter user32 gdi32)
   target_compile_definitions(lume-update-presenter-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
-  # Keep the ABI fixture separate from production LumeGlass.dll and fallback tests.
+  # Keep the ABI fixture separate from production LaomaoGlass.dll and fallback tests.
   add_library(lume-update-material-fixture SHARED "${_update_notification_root}/tests/unit/update_presenter_test.cpp")
   target_include_directories(lume-update-material-fixture PRIVATE "${_update_notification_root}")
   target_compile_definitions(lume-update-material-fixture PRIVATE LUME_UPDATE_MATERIAL_FIXTURE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX)
   target_link_libraries(lume-update-material-fixture PRIVATE user32)
-  set_target_properties(lume-update-material-fixture PROPERTIES PREFIX "" OUTPUT_NAME "LumeGlass"
+  set_target_properties(lume-update-material-fixture PROPERTIES PREFIX "" OUTPUT_NAME "LaomaoGlass"
     RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/update-presenter-fixture")
   foreach(_target IN ITEMS lume-application-settings-update-observer-test lume-update-presenter-test lume-update-material-fixture)
     if(MINGW)

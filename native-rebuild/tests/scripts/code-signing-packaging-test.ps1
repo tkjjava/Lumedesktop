@@ -32,20 +32,20 @@ foreach ($invalid in @('private-key','future','expired','eku','key-usage')) {
         'key-usage' {$candidate.Extensions+= [pscustomobject]@{Oid=[pscustomobject]@{Value='2.5.29.15'};
             KeyUsages=[Security.Cryptography.X509Certificates.X509KeyUsageFlags]::KeyEncipherment}}
     }
-    Reject { Assert-LumeSigningCertificate $candidate } "Invalid certificate must fail before any signing: $invalid"
+    Reject { Assert-LaomaoSigningCertificate $candidate } "Invalid certificate must fail before any signing: $invalid"
 }
-Reject { New-LumeCodeSigningContext -CertificateThumbprint 'not-a-thumbprint' -TimestampUrl 'http://time.certum.pl' } 'A partial certificate selector must be rejected.'
-Reject { New-LumeCodeSigningContext -CertificateThumbprint ('A'*40) -TimestampUrl 'http://user:password@example.invalid/' } 'Timestamp URL credentials must be rejected before reading a certificate.'
+Reject { New-LaomaoCodeSigningContext -CertificateThumbprint 'not-a-thumbprint' -TimestampUrl 'http://time.certum.pl' } 'A partial certificate selector must be rejected.'
+Reject { New-LaomaoCodeSigningContext -CertificateThumbprint ('A'*40) -TimestampUrl 'http://user:password@example.invalid/' } 'Timestamp URL credentials must be rejected before reading a certificate.'
 Reject { & (Join-Path $RepositoryRoot 'native-rebuild\tests\scripts\package-original-pages.ps1') -CertificateThumbprint ' ' } 'An explicitly empty signing selector must not silently generate an unsigned package.'
 Reject { & (Join-Path $RepositoryRoot 'native-rebuild\tests\scripts\package-original-pages.ps1') -TimestampUrl 'http://time.certum.pl' } 'A timestamp without a signing selector must fail before any packaging side effects.'
 
 $context = [pscustomobject]@{Thumbprint=('A'*40); Subject=('CN="Lume $ Signing & Partners", O=Exact;Subject]====]' + [char]0x4e2d + [char]0x6587);
     CertificateStoreLocation='CurrentUser';TimestampUrl='http://time.certum.pl';SignToolPath=''}
 $cachePath = Join-Path $root 'publisher.cmake'
-Write-LumeSigningCMakeCache $context $cachePath
+Write-LaomaoSigningCMakeCache $context $cachePath
 $cmakeProbe = Join-Path $root 'read-publisher.cmake'
 [IO.File]::WriteAllText($cmakeProbe, 'include("${CMAKE_CURRENT_LIST_DIR}/publisher.cmake")' + "`n" +
-    'file(WRITE "${CMAKE_CURRENT_LIST_DIR}/publisher.txt" "${LUME_NOTIFICATION_IDENTITY_PUBLISHER}")' + "`n", [Text.UTF8Encoding]::new($false))
+    'file(WRITE "${CMAKE_CURRENT_LIST_DIR}/publisher.txt" "${LAOMAO_NOTIFICATION_IDENTITY_PUBLISHER}")' + "`n", [Text.UTF8Encoding]::new($false))
 & cmake -P $cmakeProbe *> (Join-Path $root 'cmake-publisher.log')
 Check ($LASTEXITCODE -eq 0) 'The exact Publisher CMake cache must parse.'
 Check ([IO.File]::ReadAllText((Join-Path $root 'publisher.txt')) -ceq $context.Subject) 'CMake must preserve quotes, dollar signs, Unicode-safe text and semicolons in the certificate Subject.'
@@ -55,37 +55,37 @@ Check (@($owned | Where-Object {$_ -match 'taskbar|WebView|mpv\.exe|d3dcompiler|
 
 # These are explicit mocks: no certificate store, private-key provider or real
 # signing process is used by the following control-flow checks.
-$global:LumeSigningFixtureReady=$false
-$global:LumeSigningFixtureSignCalls=0
-$global:LumeSigningFixtureFailure=''
+$global:LaomaoSigningFixtureReady=$false
+$global:LaomaoSigningFixtureSignCalls=0
+$global:LaomaoSigningFixtureFailure=''
 function Get-AuthenticodeSignature {
     param([string]$LiteralPath)
-    if (-not $global:LumeSigningFixtureReady) { return [pscustomobject]@{Status='NotSigned';SignerCertificate=$null;TimeStamperCertificate=$null} }
+    if (-not $global:LaomaoSigningFixtureReady) { return [pscustomobject]@{Status='NotSigned';SignerCertificate=$null;TimeStamperCertificate=$null} }
     return [pscustomobject]@{Status='Valid';SignerCertificate=[pscustomobject]@{Thumbprint=('A'*40);Subject=$context.Subject};
         TimeStamperCertificate=[pscustomobject]@{Subject='CN=Mock Timestamp'}}
 }
 $fakeSignTool = Join-Path $root 'fake-signtool.ps1'
 @'
-if ($args[0] -eq $global:LumeSigningFixtureFailure) { $global:LASTEXITCODE=7; return }
-if ($args[0] -eq 'sign') { $global:LumeSigningFixtureSignCalls++; $global:LumeSigningFixtureReady=$true }
+if ($args[0] -eq $global:LaomaoSigningFixtureFailure) { $global:LASTEXITCODE=7; return }
+if ($args[0] -eq 'sign') { $global:LaomaoSigningFixtureSignCalls++; $global:LaomaoSigningFixtureReady=$true }
 $global:LASTEXITCODE=0
 '@ | Set-Content -LiteralPath $fakeSignTool -Encoding utf8
 $context.SignToolPath = $fakeSignTool
 $mockProduct = Join-Path $root 'mock-product.exe'
 'MOCK ONLY; NOT A SIGNED EXECUTABLE' | Set-Content -LiteralPath $mockProduct -Encoding ascii
 $record = Invoke-LumeCodeSignFile $mockProduct $context
-Check ($record.action -eq 'signed' -and $global:LumeSigningFixtureSignCalls -eq 1) 'An unsigned owned file must request signing and then verification.'
+Check ($record.action -eq 'signed' -and $global:LaomaoSigningFixtureSignCalls -eq 1) 'An unsigned owned file must request signing and then verification.'
 $record = Invoke-LumeCodeSignFile $mockProduct $context
-Check ($record.action -eq 'verified-existing' -and $global:LumeSigningFixtureSignCalls -eq 1) 'A valid timestamped signature from the exact same certificate must avoid another cloud signature.'
-$global:LumeSigningFixtureFailure='verify'
+Check ($record.action -eq 'verified-existing' -and $global:LaomaoSigningFixtureSignCalls -eq 1) 'A valid timestamped signature from the exact same certificate must avoid another cloud signature.'
+$global:LaomaoSigningFixtureFailure='verify'
 Reject { Invoke-LumeCodeSignFile $mockProduct $context } 'An existing signature must not bypass an independent SignTool verification failure.'
-$global:LumeSigningFixtureFailure='sign';$global:LumeSigningFixtureReady=$false
+$global:LaomaoSigningFixtureFailure='sign';$global:LaomaoSigningFixtureReady=$false
 Reject { Invoke-LumeCodeSignFile $mockProduct $context } 'A SignTool signing failure must terminate packaging.'
 Remove-Item -LiteralPath Function:\Get-AuthenticodeSignature
 
 $packageSource = Get-Content -LiteralPath (Join-Path $RepositoryRoot 'native-rebuild\tests\scripts\package-original-pages.ps1') -Raw
 Check ($packageSource.IndexOf('Get-LumeOwnedSigningFiles') -lt $packageSource.IndexOf('foreach ($name in $products)')) 'Owned files must be signed before staging.'
-Check ($packageSource.IndexOf('Assert-LumeSignedFile -Path $built') -lt $packageSource.IndexOf('& $innounp -x')) 'Final installer signature verification must precede extraction and delivery evidence.'
+Check ($packageSource.IndexOf('Assert-LaomaoSignedFile -Path $built') -lt $packageSource.IndexOf('& $innounp -x')) 'Final installer signature verification must precede extraction and delivery evidence.'
 Check ($packageSource.Contains("[Environment]::SetEnvironmentVariable('LUME_SIGNING_CONFIGURATION', `$previousSigningConfiguration, 'Process')")) 'The parent signing environment must be restored after the compiler returns.'
 
 $powershellExe = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
@@ -103,8 +103,8 @@ $env:PSModulePath=Join-Path $PSScriptRoot 'missing-module-search-path'
 $oldFailure=''
 try { Get-Item -LiteralPath Cert:\CurrentUser\My | Out-Null }
 catch { $oldFailure=$_.FullyQualifiedErrorId }
-Initialize-LumeSigningSecurityModule
-Initialize-LumeSigningSecurityModule
+Initialize-LaomaoSigningSecurityModule
+Initialize-LaomaoSigningSecurityModule
 $store=Get-Item -LiteralPath Cert:\CurrentUser\My -ErrorAction Stop
 $drive=Get-PSDrive Cert
 [ordered]@{oldFailure=$oldFailure;store=$store.Name;provider=$drive.Provider.Name;
@@ -133,7 +133,7 @@ $ErrorActionPreference='Stop'
 Set-StrictMode -Version Latest
 . $CommonPath
 $configuration=Get-Content -LiteralPath $ConfigurationPath -Raw | ConvertFrom-Json
-$values=@(New-LumeCodeSigningContext -CertificateThumbprint $configuration.Thumbprint `
+$values=@(New-LaomaoCodeSigningContext -CertificateThumbprint $configuration.Thumbprint `
     -CertificateStoreLocation $configuration.CertificateStoreLocation -TimestampUrl $configuration.TimestampUrl `
     -SignToolPath $configuration.SignToolPath)
 if ($values.Count -ne 1) { throw "Signing context emitted $($values.Count) pipeline objects instead of one." }
@@ -215,7 +215,7 @@ $env:LUME_SIGNING_CONFIGURATION=$ConfigurationPath
     if ($uninstallerEvidence.Count -ne 1) { throw 'Expected exactly one uninstaller callback record.' }
     Remove-Item -LiteralPath $uninstallerFixture
     Check (-not (Test-Path -LiteralPath $uninstallerFixture)) 'The fixture must reproduce Inno removing its original signed temporary uninstaller.'
-    $retainedContext=New-LumeCodeSigningContext -CertificateThumbprint $actualConfiguration.Thumbprint `
+    $retainedContext=New-LaomaoCodeSigningContext -CertificateThumbprint $actualConfiguration.Thumbprint `
         -CertificateStoreLocation $actualConfiguration.CertificateStoreLocation -TimestampUrl $actualConfiguration.TimestampUrl `
         -SignToolPath $actualConfiguration.SignToolPath
     $retainedTemplate=Assert-LumeRetainedSigningRecord -Record $uninstallerEvidence[0] -Context $retainedContext -EvidenceDirectory $readOnlyEvidence
@@ -271,7 +271,7 @@ OutputDir=OUTPUT_PLACEHOLDER
 OutputBaseFilename=fixture
 Compression=none
 Uninstallable=yes
-SignTool=LumeSign
+SignTool=LaomaoSign
 SignedUninstaller=yes
 SignedUninstallerDir=UNINSTALL_PLACEHOLDER
 SignToolRetryCount=0
@@ -287,7 +287,7 @@ Source: "PAYLOAD_PLACEHOLDER"; DestDir: "{app}"
         $info.FileName=$iscc
         # These two arguments have no trailing backslashes. Escape embedded
         # command-template quotes for the native argv parser, without a shell.
-        $info.Arguments='"' + ('/SLumeSign=' + $command).Replace('"','\"') + '" "' + $fixtureIss + '"'
+        $info.Arguments='"' + ('/SLaomaoSign=' + $command).Replace('"','\"') + '" "' + $fixtureIss + '"'
         $info.UseShellExecute=$false;$info.CreateNoWindow=$true
         $info.RedirectStandardOutput=$true;$info.RedirectStandardError=$true
         $process=[Diagnostics.Process]::Start($info)
@@ -318,7 +318,7 @@ Source: "PAYLOAD_PLACEHOLDER"; DestDir: "{app}"
         Check ($fixtureExitCode -eq 0) 'The minimal Setup fixture must reach its callback and compile without requiring a real signing key.'
         $callbackRecords = @(Get-Content -LiteralPath $callbackLog | ForEach-Object {$_ | ConvertFrom-Json})
         Check (@($callbackRecords | Where-Object {$_.path.StartsWith($fixtureOutput,[StringComparison]::OrdinalIgnoreCase)}).Count -ge 1) 'The Setup callback must receive a real generated file inside the configured output directory.'
-        Reject { Assert-LumeSignedFile (Join-Path $fixtureOutput 'fixture-setup.exe') $context } 'Independent final verification must reject an unsigned Setup even when its fake callback and compiler both returned zero.'
+        Reject { Assert-LaomaoSignedFile (Join-Path $fixtureOutput 'fixture-setup.exe') $context } 'Independent final verification must reject an unsigned Setup even when its fake callback and compiler both returned zero.'
         $env:LUME_SIGNING_FIXTURE_FAIL='1'
         $failedCompilerExitCode=Invoke-InnoFixture (Join-Path $root 'inno-failure.log')
         Check ($failedCompilerExitCode -ne 0) 'A signing callback failure must cause Inno compilation to fail.'

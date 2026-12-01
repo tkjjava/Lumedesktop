@@ -73,7 +73,7 @@ HWND GlassWindow(HWND owner) {
     struct Search { HWND owner; HWND glass; } search{owner, nullptr};
     EnumWindows([](HWND window, LPARAM value) -> BOOL {
         auto& search = *reinterpret_cast<Search*>(value);
-        if (GetPropW(window, L"LumeGlassSurfaceOwner") == reinterpret_cast<HANDLE>(search.owner)) {
+        if (GetPropW(window, L"LaomaoGlassSurfaceOwner") == reinterpret_cast<HANDLE>(search.owner)) {
             search.glass = window;
             return FALSE;
         }

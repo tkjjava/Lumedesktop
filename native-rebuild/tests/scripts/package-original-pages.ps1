@@ -26,7 +26,7 @@ $codeSigningContext = $null
 if ($codeSigningEnabled) {
     if (-not $TimestampUrl) { throw 'Code signing requires -TimestampUrl <RFC3161 endpoint>.' }
     if ($NotificationIdentityPackage) { throw 'Choose automatic certificate signing or an externally signed NotificationIdentityPackage, not both.' }
-    $codeSigningContext = New-LumeCodeSigningContext -CertificateThumbprint $CertificateThumbprint `
+    $codeSigningContext = New-LaomaoCodeSigningContext -CertificateThumbprint $CertificateThumbprint `
         -CertificateStoreLocation $CertificateStoreLocation -TimestampUrl $TimestampUrl -SignToolPath $SignToolPath
 } elseif ($PSBoundParameters.ContainsKey('CertificateThumbprint') -or $PSBoundParameters.ContainsKey('TimestampUrl') -or $PSBoundParameters.ContainsKey('CertificateStoreLocation') -or
         $PSBoundParameters.ContainsKey('SignToolPath') -or $PSBoundParameters.ContainsKey('MakeAppxPath')) {
@@ -69,7 +69,7 @@ $packageRoot = Join-Path $repoRoot ('build-artifacts\native-rebuild\package-orig
 $stage = Join-Path $packageRoot 'stage'
 $outputRoot = Join-Path $packageRoot 'output'
 $extractRoot = Join-Path $packageRoot 'extracted'
-$outputName = 'LumeSetup-1.1.5.exe'
+$outputName = 'LaomaoSetup-1.1.5.exe'
 $output = Join-Path $OutputDirectory $outputName
 # LUME_ISCC / LUME_INNOUNP select other installs of Inno Setup 6 and innounp.
 $iscc = if ($env:LUME_ISCC) { $env:LUME_ISCC } else { Join-Path $env:LOCALAPPDATA 'Programs\Inno Setup 6\ISCC.exe' }
@@ -94,7 +94,7 @@ if ($WallpaperValidationOnly -and -not $IncludeWallpaperValidationRuntime) {
     throw 'WallpaperValidationOnly requires IncludeWallpaperValidationRuntime'
 }
 # Bind the shipped products and statically linked probes to this clean checkout.
-# A passing probe alone cannot prove an older LumeShell.exe contains the change.
+# A passing probe alone cannot prove an older LaomaoShell.exe contains the change.
 New-Item -ItemType Directory -Force -Path $packageRoot | Out-Null
 $configureLog = Join-Path $packageRoot 'release-configure.log'
 $buildLog = Join-Path $packageRoot 'release-build.log'
@@ -116,10 +116,10 @@ if ($NotificationIdentityPackage) {
         if ($identityReuseVersion -notmatch '^\d+\.\d+\.\d+\.\d+$') { throw 'Invalid reused identity version.' }
     } finally { $identityReuseArchive.Dispose() }
 }
-$identityReuseArgument = '-DLUME_NOTIFICATION_IDENTITY_REUSE_VERSION=' + $identityReuseVersion
+$identityReuseArgument = '-DLAOMAO_NOTIFICATION_IDENTITY_REUSE_VERSION=' + $identityReuseVersion
 if ($codeSigningEnabled) {
     $signingCMakeCache = Join-Path $packageRoot 'signing-publisher.cmake'
-    Write-LumeSigningCMakeCache -Context $codeSigningContext -Path $signingCMakeCache
+    Write-LaomaoSigningCMakeCache -Context $codeSigningContext -Path $signingCMakeCache
     & cmake --preset windows-release -S (Join-Path $repoRoot 'native-rebuild') -C $signingCMakeCache $identityReuseArgument *> $configureLog
 } else {
     & cmake --preset windows-release -S (Join-Path $repoRoot 'native-rebuild') $identityReuseArgument *> $configureLog
@@ -143,7 +143,7 @@ if ($codeSigningEnabled) {
             }
         } *> $productSigningLog
     } catch { Get-Content -LiteralPath $productSigningLog -Tail 25; throw }
-    $NotificationIdentityPackage = Join-Path $packageRoot 'Lume.NotificationIdentity.msix'
+    $NotificationIdentityPackage = Join-Path $packageRoot 'Laomao.NotificationIdentity.msix'
     $identitySigningArguments = @{
         IdentityDirectory = Join-Path $releaseRoot 'notification-identity'
         OutputPath = $NotificationIdentityPackage
@@ -156,9 +156,9 @@ if ($codeSigningEnabled) {
     $identitySigningLog = Join-Path $packageRoot 'signing-notification-identity.log'
     try {
         & (Join-Path $repoRoot 'native-rebuild\packaging\notification-identity\Build-NotificationIdentityPackage.ps1') @identitySigningArguments *> $identitySigningLog
-        $record = Assert-LumeSignedFile -Path $NotificationIdentityPackage -Context $codeSigningContext
+        $record = Assert-LaomaoSignedFile -Path $NotificationIdentityPackage -Context $codeSigningContext
         Add-Member -InputObject $record -NotePropertyName role -NotePropertyValue 'notification-identity'
-        Add-Member -InputObject $record -NotePropertyName relativePath -NotePropertyValue 'notification-identity/Lume.NotificationIdentity.msix'
+        Add-Member -InputObject $record -NotePropertyName relativePath -NotePropertyValue 'notification-identity/Laomao.NotificationIdentity.msix'
         $codeSigningRecords.Add($record)
     } catch { Get-Content -LiteralPath $identitySigningLog -Tail 25; throw }
     Complete-PackagePhase 'product-and-identity-signing'
@@ -308,10 +308,10 @@ foreach ($entry in (Get-Content -LiteralPath (Join-Path $packageRoot 'acceptance
     $probeHashes[$entry.target] = $entry.sha256
 }
 New-Item -ItemType Directory -Force -Path $stage, $outputRoot, $extractRoot, (Split-Path $output -Parent) | Out-Null
-$products = @('LumeLauncher.exe', 'LumeShell.exe', 'LumeMusicHost.exe', 'LumeIconHost.exe', 'LumeGlass.dll', 'LumeGlass.NOTICE',
+$products = @('LaomaoLauncher.exe', 'LaomaoShell.exe', 'LaomaoMusicHost.exe', 'LaomaoIconHost.exe', 'LaomaoGlass.dll', 'LaomaoGlass.NOTICE',
   'WebView2Loader.dll', 'WebView2-LICENSE.txt', 'WebView2-NOTICE.txt',
-  'LumeMinimizeHost32.exe', 'LumeMinimizeHost64.exe', 'LumeMinimizeHook32.dll', 'LumeMinimizeHook64.dll',
-  'LumeMinimize.NOTICE.md', 'LumeMinimize.SOURCES.md')
+  'LaomaoMinimizeHost32.exe', 'LaomaoMinimizeHost64.exe', 'LaomaoMinimizeHook32.dll', 'LaomaoMinimizeHook64.dll',
+  'LaomaoMinimize.NOTICE.md', 'LaomaoMinimize.SOURCES.md')
 foreach ($name in $products) {
     Copy-Item -LiteralPath (Join-Path $releaseRoot $name) -Destination (Join-Path $stage $name)
 }
@@ -368,7 +368,7 @@ if ($BundledMusicRuntime) {
 }
 $musicRuntimeDownload | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $packageRoot 'music-runtime-download-artifact.json') -Encoding utf8
 $notificationIdentityRoot = Join-Path $releaseRoot 'notification-identity'
-$notificationIdentityEnabled = Select-String -LiteralPath (Join-Path $releaseRoot 'CMakeCache.txt') -Pattern '^LUME_NOTIFICATION_IDENTITY:BOOL=ON$' -Quiet
+$notificationIdentityEnabled = Select-String -LiteralPath (Join-Path $releaseRoot 'CMakeCache.txt') -Pattern '^LAOMAO_NOTIFICATION_IDENTITY:BOOL=ON$' -Quiet
 $notificationIdentityMode = 'metadata-only-not-user-ready'
 $notificationIdentityPackageHash = $null
 if ($notificationIdentityEnabled) {
@@ -390,14 +390,14 @@ if ($notificationIdentityEnabled) {
     Copy-LumeIdentityExternalAssets $identityManifest $notificationIdentityRoot $stage
 }
 if ($NotificationIdentityPackage) {
-    if (-not $notificationIdentityEnabled) { throw 'Signed notification identity requires LUME_NOTIFICATION_IDENTITY=ON in the compiled Shell.' }
+    if (-not $notificationIdentityEnabled) { throw 'Signed notification identity requires LAOMAO_NOTIFICATION_IDENTITY=ON in the compiled Shell.' }
     . (Join-Path $notificationIdentityRoot 'Identity-Common.ps1')
     $compiledIdentityConfig = Get-Content -LiteralPath (Join-Path $notificationIdentityRoot 'identity-config.json') -Raw | ConvertFrom-Json
-    $validatedIdentityPackage = Assert-LumeSignedIdentityPackage $NotificationIdentityPackage $compiledIdentityConfig
+    $validatedIdentityPackage = Assert-LaomaoSignedIdentityPackage $NotificationIdentityPackage $compiledIdentityConfig
     if ($identityReuseVersion -and $identityReuseManifest.OuterXml -cne $identityManifest.OuterXml) {
         throw 'Reused notification identity metadata differs from the compiled manifest; sign an updated identity instead.'
     }
-    $stagedIdentityPackage = Join-Path $stage 'notification-identity\Lume.NotificationIdentity.msix'
+    $stagedIdentityPackage = Join-Path $stage 'notification-identity\Laomao.NotificationIdentity.msix'
     Copy-Item -LiteralPath $validatedIdentityPackage -Destination $stagedIdentityPackage
     $notificationIdentityPackageHash = (Get-FileHash -LiteralPath $stagedIdentityPackage -Algorithm SHA256).Hash
     if ($notificationIdentityPackageHash -ne (Get-FileHash -LiteralPath $validatedIdentityPackage -Algorithm SHA256).Hash) {
@@ -463,7 +463,7 @@ foreach ($runtimeFile in $runtimeExpectedHashes.Keys) {
     Copy-Item -LiteralPath $runtimeSource -Destination $runtimeDestination
 }
 # Lume's own mpv plugin (built here) reads protected wallpapers over a named pipe.
-Copy-Item -LiteralPath (Join-Path $releaseRoot 'lume-mpv-stream.dll') -Destination (Join-Path $stage 'wallpaper-runtime\lume-mpv-stream.dll')
+Copy-Item -LiteralPath (Join-Path $releaseRoot 'laomao-mpv-stream.dll') -Destination (Join-Path $stage 'wallpaper-runtime\laomao-mpv-stream.dll')
 $auditFiles = @('player-provenance.json', 'provenance-audit.json', 'REVIEW-HANDOFF.txt')
 if (@($auditFiles | Where-Object { -not (Test-Path -LiteralPath (Join-Path $runtimeRoot $_) -PathType Leaf) }).Count -eq 0) {
     $auditRoot = Join-Path $packageRoot 'wallpaper-runtime-audit'
@@ -572,9 +572,9 @@ if ($WallpaperValidationOnly) {
 在线原生协议来源和相关许可见licenses/music-online；携带文本不代表正式发行许可审查已经完成。
 "@ -Encoding utf8
 }
-$iss = Join-Path $repoRoot 'native-rebuild\packaging\LumeSetup.iss'
-$icon = Join-Path $repoRoot 'native-rebuild\packaging\lume.ico'
-$shutdownHelper = Join-Path $releaseRoot 'LumeSetupShutdown.exe'
+$iss = Join-Path $repoRoot 'native-rebuild\packaging\LaomaoSetup.iss'
+$icon = Join-Path $repoRoot 'native-rebuild\packaging\laomao.ico'
+$shutdownHelper = Join-Path $releaseRoot 'LaomaoSetupShutdown.exe'
 Complete-PackagePhase 'stage-and-source-hashes'
 $notificationIdentityHashArgument = if ($notificationIdentityPackageHash) { $notificationIdentityPackageHash } else { '' }
 $isccArguments = @("/DSourceDir=$stage", "/DOutputDir=$outputRoot", "/DOutputBaseFilename=$([IO.Path]::GetFileNameWithoutExtension($outputName))",
@@ -582,7 +582,7 @@ $isccArguments = @("/DSourceDir=$stage", "/DOutputDir=$outputRoot", "/DOutputBas
     "/DUiIntegrityChecksFile=$uiIntegrityChecksFile", "/DNotificationIdentityPackageSha256=$notificationIdentityHashArgument")
 # A build to try out is compressed in parallel blocks: a little larger, much
 # sooner. The other modes keep the single solid stream.
-if ($VerificationMode -eq 'Quick') { $isccArguments += '/DLumeParallelCompression=1' }
+if ($VerificationMode -eq 'Quick') { $isccArguments += '/DLaomaoParallelCompression=1' }
 if ($codeSigningEnabled) {
     $callbackEvidence = Join-Path $packageRoot 'signing-compiler-callbacks'
     $signedUninstallerDirectory = Join-Path $packageRoot 'signed-uninstallers'
@@ -599,7 +599,7 @@ if ($codeSigningEnabled) {
     if (-not (Test-Path -LiteralPath $signingPowerShell -PathType Leaf)) { throw 'Windows PowerShell is required for the Inno signing callback.' }
     $innoSigningCommand = New-LumeInnoSigningCommand -PowerShellPath $signingPowerShell `
         -HelperPath (Join-Path $repoRoot 'native-rebuild\tools\signing\Invoke-FileSigning.ps1')
-    $isccArguments += @('/DLumeCodeSigning=1', "/DSignedUninstallerDirectory=$signedUninstallerDirectory", ('/SLumeSign=' + $innoSigningCommand))
+    $isccArguments += @('/DLaomaoCodeSigning=1', "/DSignedUninstallerDirectory=$signedUninstallerDirectory", ('/SLaomaoSign=' + $innoSigningCommand))
 }
 $isccArguments += $iss
 $previousSigningConfiguration = [Environment]::GetEnvironmentVariable('LUME_SIGNING_CONFIGURATION', 'Process')
@@ -614,7 +614,7 @@ if ($compilerExitCode -ne 0) { throw "Inno compilation failed: $compilerExitCode
 Complete-PackagePhase 'installer-compression'
 $built = Join-Path $outputRoot $outputName
 if ($codeSigningEnabled) {
-    $record = Assert-LumeSignedFile -Path $built -Context $codeSigningContext
+    $record = Assert-LaomaoSignedFile -Path $built -Context $codeSigningContext
     Add-Member -InputObject $record -NotePropertyName role -NotePropertyValue 'installer'
     Add-Member -InputObject $record -NotePropertyName relativePath -NotePropertyValue $outputName
     $codeSigningRecords.Add($record)
@@ -641,7 +641,7 @@ if ($codeSigningEnabled) {
 & $innounp -x -q -b "-d$extractRoot" $built
 if ($LASTEXITCODE -ne 0) { throw 'Installer extraction failed' }
 Complete-PackagePhase 'installer-extraction'
-$extractedShutdownHelper = Join-Path $extractRoot '{tmp}\LumeSetupShutdown.exe'
+$extractedShutdownHelper = Join-Path $extractRoot '{tmp}\LaomaoSetupShutdown.exe'
 if ((Get-FileHash -LiteralPath $shutdownHelper).Hash -ne (Get-FileHash -LiteralPath $extractedShutdownHelper).Hash) {
     throw 'Installer shutdown helper payload mismatch'
 }
@@ -660,17 +660,17 @@ if ($codeSigningEnabled) {
     # Verify the delivered copies themselves as well as the byte-for-byte chain.
     foreach ($relative in (Get-LumeOwnedSigningFiles)) {
         $installedRelative = switch ($relative) {
-            'LumeSetupShutdown.exe' { '{tmp}/LumeSetupShutdown.exe' }
-            'lume-mpv-stream.dll' { '{app}/wallpaper-runtime/lume-mpv-stream.dll' }
+            'LaomaoSetupShutdown.exe' { '{tmp}/LaomaoSetupShutdown.exe' }
+            'laomao-mpv-stream.dll' { '{app}/wallpaper-runtime/laomao-mpv-stream.dll' }
             default { '{app}/' + $relative }
         }
-        $record = Assert-LumeSignedFile -Path (Join-Path $extractRoot $installedRelative) -Context $codeSigningContext
+        $record = Assert-LaomaoSignedFile -Path (Join-Path $extractRoot $installedRelative) -Context $codeSigningContext
         Add-Member -InputObject $record -NotePropertyName role -NotePropertyValue 'extracted-owned-product'
         Add-Member -InputObject $record -NotePropertyName relativePath -NotePropertyValue $installedRelative
         $codeSigningRecords.Add($record)
     }
-    $installedIdentityRelative = '{app}/notification-identity/Lume.NotificationIdentity.msix'
-    $record = Assert-LumeSignedFile -Path (Join-Path $extractRoot $installedIdentityRelative) -Context $codeSigningContext
+    $installedIdentityRelative = '{app}/notification-identity/Laomao.NotificationIdentity.msix'
+    $record = Assert-LaomaoSignedFile -Path (Join-Path $extractRoot $installedIdentityRelative) -Context $codeSigningContext
     Add-Member -InputObject $record -NotePropertyName role -NotePropertyValue 'extracted-notification-identity'
     Add-Member -InputObject $record -NotePropertyName relativePath -NotePropertyValue $installedIdentityRelative
     $codeSigningRecords.Add($record)
@@ -784,9 +784,9 @@ $uiRoot = Join-Path $stage 'ui'
 $uiPrefix = [IO.Path]::GetFullPath($uiRoot).TrimEnd('\') + '\'
 $runtimeFiles = @(Get-ChildItem -LiteralPath $stage -Recurse -File | Where-Object {
     -not $_.FullName.StartsWith($uiPrefix, [StringComparison]::OrdinalIgnoreCase) -and
-    $_.Name -notin @('LumeShell.exe', 'AcceptanceNotes.txt')
+    $_.Name -notin @('LaomaoShell.exe', 'AcceptanceNotes.txt')
 })
-# LumeShell code is statically linked into the desktop integration probes.
+# LaomaoShell code is statically linked into the desktop integration probes.
 # Auxiliary executables and DLLs are external inputs and must invalidate them.
 $runtimeHash = Get-PackageTextHash ((Get-PackageFileSetHash $stage $runtimeFiles) + '|' + $probeHashes['lume-organizer-icon-fixture'])
 $uiHash = Get-PackageFileSetHash $uiRoot @(Get-ChildItem -LiteralPath $uiRoot -Recurse -File)
@@ -856,7 +856,7 @@ foreach ($run in $acceptanceRuns) {
     Copy-Item -LiteralPath $probeSources[$name] -Destination $acceptanceProbe
     $info.FileName = $acceptanceProbe
     $info.Arguments = if ($name -eq 'lume-native-material-test') {
-        '"' + (Join-Path $extractRoot '{app}\LumeGlass.dll') + '"'
+        '"' + (Join-Path $extractRoot '{app}\LaomaoGlass.dll') + '"'
     } elseif ($name -eq 'lume-calendar-todo-material-test') {
         $materialArtifacts = Join-Path $packageRoot 'todo-material-artifacts'
         New-Item -ItemType Directory -Force -Path $materialArtifacts | Out-Null
@@ -872,7 +872,7 @@ foreach ($run in $acceptanceRuns) {
     } elseif ($name -eq 'lume-island-notification-audio-test') {
         '"' + (Join-Path $extractRoot '{app}\ui\assets\notifications\off-work-squidward.wav') + '"'
     } elseif ($name -eq 'lume-music-host-integration-test') {
-        '"' + (Join-Path $extractRoot '{app}\LumeMusicHost.exe') + '"'
+        '"' + (Join-Path $extractRoot '{app}\LaomaoMusicHost.exe') + '"'
     } elseif ($name -eq 'lume-music-desktop_controls-test') {
         '"' + (Join-Path $packageRoot 'music-desktop-artifacts') + '"'
     } elseif ($name -eq 'lume-update-notification-session-test' -or $name -eq 'lume-desktop-update-notification-test') {
@@ -912,13 +912,13 @@ Complete-PackagePhase 'acceptance-probes'
 $previousHash = $null
 if (Test-Path -LiteralPath $output -PathType Leaf) {
     $previousHash = (Get-FileHash -LiteralPath $output -Algorithm SHA256).Hash
-    $previous = Join-Path $packageRoot 'previous-LumeSetup-1.1.5.exe'
+    $previous = Join-Path $packageRoot 'previous-LaomaoSetup-1.1.5.exe'
     Copy-Item -LiteralPath $output -Destination $previous
     if ((Get-FileHash -LiteralPath $previous -Algorithm SHA256).Hash -ne $previousHash) { throw 'Previous installer backup verification failed' }
 }
 foreach ($suffix in @('.sha256.txt', '.验收说明.txt')) {
     if (Test-Path -LiteralPath ($output + $suffix) -PathType Leaf) {
-        Copy-Item -LiteralPath ($output + $suffix) -Destination (Join-Path $packageRoot ('previous-LumeSetup-1.1.5.exe' + $suffix))
+        Copy-Item -LiteralPath ($output + $suffix) -Destination (Join-Path $packageRoot ('previous-LaomaoSetup-1.1.5.exe' + $suffix))
     }
 }
 # Prepare and verify on the destination volume, then replace the installer in

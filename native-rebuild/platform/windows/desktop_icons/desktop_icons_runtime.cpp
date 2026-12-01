@@ -329,7 +329,7 @@ struct DesktopIconsRuntime::Impl {
             if (!initialized || !cancellationEnabled) throw DesktopIconsError::Startup;
             WNDCLASSEXW wc{}; wc.cbSize = sizeof(wc);
             wc.hInstance = GetModuleHandleW(nullptr); wc.lpfnWndProc = WindowProc;
-            wc.lpszClassName = L"LumeDesktopIconsObserver";
+            wc.lpszClassName = L"老猫美化IconsObserver";
             if (!RegisterClassExW(&wc) && GetLastError() != ERROR_CLASS_ALREADY_EXISTS)
                 throw DesktopIconsError::Startup;
             taskbarCreated = RegisterWindowMessageW(L"TaskbarCreated");

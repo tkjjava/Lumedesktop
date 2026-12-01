@@ -32,7 +32,7 @@ const files = [
   'CMakeLists.txt',
   'core/application_settings/application_settings.h',
   'platform/windows/lume_app.rc',
-  'packaging/LumeSetup.iss',
+  'packaging/LaomaoSetup.iss',
   'packaging/AcceptanceNotes-seven-features.txt',
   'tests/scripts/package-original-pages.ps1',
   'platform/windows/application_settings/update_transport.cpp',

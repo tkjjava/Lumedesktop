@@ -25,7 +25,7 @@ struct DesktopIconsSession::Impl {
         : path(std::move(path)), notify(std::move(notify)), store(files ? *files : localFiles),
           loaded(store.Load(this->path)), preferences(loaded.value), runtime(std::move(discover)) {
         WNDCLASSEXW wc{}; wc.cbSize = sizeof(wc); wc.hInstance = instance;
-        wc.lpfnWndProc = WindowProc; wc.lpszClassName = L"LumeDesktopIconsSession";
+        wc.lpfnWndProc = WindowProc; wc.lpszClassName = L"老猫美化IconsSession";
         if (!RegisterClassExW(&wc) && GetLastError() != ERROR_CLASS_ALREADY_EXISTS) {
             error = "runtime"; return;
         }

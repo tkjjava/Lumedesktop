@@ -68,7 +68,7 @@ std::string Frame(const std::string& action, const std::string& session) {
 
 int main(int argc, char** argv) {
     if (argc == 3 && std::strcmp(argv[1], "--pipe") == 0) return Child(argv[2]);
-    lume::music::MusicHostClient client({L"Z:\\lume\\missing\\LumeMusicHost.exe", 40});
+    lume::music::MusicHostClient client({L"Z:\\lume\\missing\\LaomaoMusicHost.exe", 40});
     Expect(!client.Start([](std::string) {}), "a missing host cannot start");
     Expect(!client.Running(), "a failed host is not running");
     Expect(!client.Send(R"({"version":1})"), "a failed host rejects commands");

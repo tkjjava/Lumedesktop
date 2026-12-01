@@ -12,7 +12,7 @@ using lume::ui::ApplicationSettingsAction;
 namespace windows = lume::platform::windows;
 namespace {
 void Check(bool value, const char* why) { if (!value) throw std::runtime_error(why); }
-const std::string manifest = R"({"version":"1.2.0","runtime":"native-win32","channel":"native-verification","downloadUrl":"https://static.lumedesktop.com/lume/downloads/LumeSetup-1.2.0.exe","sha256":"ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad","size":3})";
+const std::string manifest = R"({"version":"1.2.0","runtime":"native-win32","channel":"native-verification","downloadUrl":"https://static.lumedesktop.com/lume/downloads/LaomaoSetup-1.2.0.exe","sha256":"ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad","size":3})";
 struct File final : IPreferencesFile {
     FileRead Read() override { return {ReadStatus::Loaded, EncodePreferences({"en", true, false})}; }
     bool WriteAtomically(const std::string&) override { return true; }
@@ -57,7 +57,7 @@ void Pipeline(bool failedDownload, bool failedLaunch, bool cancel) {
     auto installer = std::make_shared<Installer>();
     installer->failDownload = failedDownload;installer->failLaunch = failedLaunch;installer->pause = cancel;
     ApplicationSettingsOptions options;options.verification = true;
-    options.testPorts = {std::make_shared<File>(),std::make_shared<Startup>(),std::make_shared<Transport>(),L"C:\\Lume\\LumeShell.exe",installer};
+    options.testPorts = {std::make_shared<File>(),std::make_shared<Startup>(),std::make_shared<Transport>(),L"C:\\Lume\\LaomaoShell.exe",installer};
     bool sawProgress = false;
     ApplicationSettingsSession session(nullptr, options, [&](const std::wstring& text) {
         const auto json = nlohmann::json::parse(text);
@@ -103,7 +103,7 @@ int main(int argc, char** argv) {
         Pipeline(false,false,false);Pipeline(true,false,false);Pipeline(false,true,false);Pipeline(false,false,true);
         if (argc > 1 && std::string(argv[1]) == "--live") {
             auto live = release;
-            live.installer = {"https://static.lumedesktop.com/lume/downloads/LumeSetup-1.0.3.1.exe",
+            live.installer = {"https://static.lumedesktop.com/lume/downloads/LaomaoSetup-1.0.3.1.exe",
                 "4a0edeadd4611e5c89e0e38323765705afb15e50347e0b80359d02f2cda29c10",44139762};
             auto downloader = windows::CreateApplicationUpdateInstaller(false);
             const auto result = downloader->Download(live,cancellation,{});

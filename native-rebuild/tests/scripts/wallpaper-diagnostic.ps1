@@ -68,18 +68,18 @@ function Read-Cim([string]$Class,[string[]]$Fields) {
     try { Get-CimInstance -ClassName $Class | Select-Object -Property $Fields }
     catch { $warnings.Add("CIM_UNAVAILABLE:"+$Class) }
 }
-$processes=@(Get-Process -Name LumeShell,mpv,explorer -ErrorAction SilentlyContinue | ForEach-Object {
+$processes=@(Get-Process -Name LaomaoShell,mpv,explorer -ErrorAction SilentlyContinue | ForEach-Object {
     $directory=$null;$version=$null
     try { $directory=Split-Path -Parent $_.Path;$version=$_.MainModule.FileVersionInfo.FileVersion } catch {}
     [pscustomobject]@{name=$_.ProcessName;id=$_.Id;session=$_.SessionId;version=$version;directory=$directory}
 })
-$folders=@($InstallDirectory)+@($processes | Where-Object name -eq "LumeShell" | ForEach-Object directory)
+$folders=@($InstallDirectory)+@($processes | Where-Object name -eq "LaomaoShell" | ForEach-Object directory)
 foreach($key in @("HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*","HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*","HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*")) {
     $folders+=@(Get-ItemProperty $key -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName -match "^Lume(?:\s|$)" } | ForEach-Object InstallLocation)
 }
 $folders=@($folders | Where-Object { $_ -and (Test-Path -LiteralPath $_ -PathType Container) } | Select-Object -Unique)
 $runtime=@(foreach($folder in $folders) {
-    foreach($name in @("LumeShell.exe","wallpaper-runtime\mpv.exe","wallpaper-runtime\d3dcompiler_43.dll")) {
+    foreach($name in @("LaomaoShell.exe","wallpaper-runtime\mpv.exe","wallpaper-runtime\d3dcompiler_43.dll")) {
         $path=Join-Path $folder $name;$exists=Test-Path -LiteralPath $path -PathType Leaf;$size=$null;$hash=$null
         if($exists){try{$size=(Get-Item -LiteralPath $path).Length;$hash=(Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash}catch{$warnings.Add("FILE_READ_FAILED:"+$name)}}
         [pscustomobject]@{directory=$folder;file=$name;exists=$exists;bytes=$size;sha256=$hash}

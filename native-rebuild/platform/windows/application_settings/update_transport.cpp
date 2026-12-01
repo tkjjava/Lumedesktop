@@ -219,7 +219,7 @@ public:
         std::error_code error;
         if (!directory_.empty()) {
             std::filesystem::remove(directory_ / L"installer.part", error);
-            std::filesystem::remove(directory_ / L"LumeSetup.exe", error);
+            std::filesystem::remove(directory_ / L"LaomaoSetup.exe", error);
             std::filesystem::remove(directory_, error);
         }
     }
@@ -302,7 +302,7 @@ public:
             if (received != release.installer.size || hash.Finish() != expected) return {{}, "update-checksum"};
             if (!FlushFileBuffers(file.value)) return {{}, "update-cache"};
             file.Close();
-            prepared_ = directory_ / L"LumeSetup.exe";
+            prepared_ = directory_ / L"LaomaoSetup.exe";
             if (!MoveFileExW(partial.c_str(), prepared_.c_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH))
                 return {{}, "update-cache"};
             return {prepared_.wstring(), {}};

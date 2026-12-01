@@ -27,10 +27,10 @@ Assert-LumeIdentityUserContext $registrationSid $registrationSession
 Assert-LumeIdentityUserContext $registrationSid $registrationSession (Get-LumeInteractiveUserSid $registrationSession)
 $identityConfig = Get-LumeIdentityConfig
 $installRoot = Get-LumeIdentityPath $InstallDirectory
-if (-not (Test-Path -LiteralPath (Join-Path $installRoot 'LumeShell.exe') -PathType Leaf)) { throw 'LumeShell.exe was not found in InstallDirectory.' }
+if (-not (Test-Path -LiteralPath (Join-Path $installRoot 'LaomaoShell.exe') -PathType Leaf)) { throw 'LaomaoShell.exe was not found in InstallDirectory.' }
 $signedPackage = $null
 $phase = 'signature-and-manifest'
-if (-not $DevelopmentRegistration) { $signedPackage = Assert-LumeSignedIdentityPackage $IdentityPackagePath $identityConfig }
+if (-not $DevelopmentRegistration) { $signedPackage = Assert-LaomaoSignedIdentityPackage $IdentityPackagePath $identityConfig }
 $phase = 'existing-identity'
 foreach ($existing in @(Get-AppxPackage -Name $identityConfig.name | Where-Object { $_.Name -ceq $identityConfig.name })) {
     $existingExternalPath = Get-LumePackageExternalPath $existing.PackageFullName

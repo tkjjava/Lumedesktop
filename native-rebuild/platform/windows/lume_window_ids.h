@@ -12,26 +12,26 @@ namespace lume::window_ids {
 
 // Window properties.
 // A desktop widget: takes part in desktop-level stacking and snapping.
-inline constexpr wchar_t DesktopWidgetProp[] = L"LumeDesktopWidget";
+inline constexpr wchar_t DesktopWidgetProp[] = L"老猫美化Widget";
 // A desktop widget that always stays at the bottom of that layer, under the
 // Dock and every other widget, and is never raised by a click.
-inline constexpr wchar_t DesktopBottomProp[] = L"LumeDesktopBottom";
+inline constexpr wchar_t DesktopBottomProp[] = L"老猫美化Bottom";
 // A desktop widget that holds desktop icons (the icon organizer): it stays
 // above every ordinary widget and below the Dock, whatever was clicked last.
-inline constexpr wchar_t DesktopShelfProp[] = L"LumeDesktopShelf";
+inline constexpr wchar_t DesktopShelfProp[] = L"老猫美化Shelf";
 // A Lume window that takes dropped files (the island's file tray, the 时光
 // widget): an icon dragged out of the organizer is handed to it as a file,
 // as to another program, instead of being kept back as over the desktop.
 inline constexpr wchar_t FileDropProp[] = L"LumeFileDrop";
 // On a click-through display window: the desktop widget it draws for. It
 // shares that widget's place in the desktop layer, directly below it.
-inline constexpr wchar_t DesktopCompanionOwnerProp[] = L"LumeDesktopCompanionOwner";
+inline constexpr wchar_t DesktopCompanionOwnerProp[] = L"老猫美化CompanionOwner";
 // A window that owns a glass material instance.
-inline constexpr wchar_t GlassOwnerProp[] = L"LumeGlassOwner";
+inline constexpr wchar_t GlassOwnerProp[] = L"LaomaoGlassOwner";
 // On a glass surface window: the HWND it renders glass for.
-inline constexpr wchar_t GlassSurfaceOwnerProp[] = L"LumeGlassSurfaceOwner";
+inline constexpr wchar_t GlassSurfaceOwnerProp[] = L"LaomaoGlassSurfaceOwner";
 // Coalesces UI requests while the material's own thread is busy rendering.
-inline constexpr wchar_t GlassRestackPendingProp[] = L"LumeGlassRestackPending";
+inline constexpr wchar_t GlassRestackPendingProp[] = L"LaomaoGlassRestackPending";
 // Runtime-only display policy; never changes the persisted enabled preference.
 inline constexpr wchar_t LayerSuppressedProp[] = L"LumeLayerSuppressed";
 inline constexpr wchar_t LayerRoleProp[] = L"LumeLayerRole";
@@ -54,7 +54,7 @@ inline constexpr wchar_t GlassSurfaceClass[] = L"LumeSharedMaterialSurfaceV1";
 // Private messages that cross a window or process boundary. A receiver must
 // never reuse one of these numbers for its own private message. Values are
 // unchanged from before they were collected here.
-// Posted by a second LumeShell to the running tray window: open the manager.
+// Posted by a second LaomaoShell to the running tray window: open the manager.
 inline constexpr UINT TrayOpenMessage = WM_APP + 42;
 // Posted to the shell's UI thread (no window): drain queued music work.
 inline constexpr UINT ShellWakeMessage = WM_APP + 43;
@@ -63,7 +63,7 @@ inline constexpr UINT GlassRestackMessage = WM_APP + 1;
 // Also cross-window, defined beside their protocols and checked below:
 // widget_snap::Message/CancelMessage (WM_APP+0x6a4/0x6a5, sent between
 // desktop widgets) and LumeMaterialStatusChangedMessage (WM_APP+0x5a0, posted
-// by LumeGlass.dll to the window owning the glass).
+// by LaomaoGlass.dll to the window owning the glass).
 
 inline bool HasDesktopClassPrefix(const wchar_t* name) {
     return name && wcsncmp(name, DesktopClassPrefix, sizeof(DesktopClassPrefix) / sizeof(wchar_t) - 1) == 0;

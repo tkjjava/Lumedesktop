@@ -14,7 +14,7 @@ extern "C" __declspec(dllexport) LumeMaterialHandle __cdecl LumeMaterialAttach(c
     const auto surface = CreateWindowExW(WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE | WS_EX_TRANSPARENT,
         L"STATIC", L"Isolated material ABI fixture", WS_POPUP, 0, 0, 1, 1, nullptr, nullptr, GetModuleHandleW(nullptr), nullptr);
     if (!surface) return 0;
-    SetPropW(surface, L"LumeGlassSurfaceOwner", p->owner);
+    SetPropW(surface, L"LaomaoGlassSurfaceOwner", p->owner);
     leases.emplace(id, Lease{*p, status, surface});
     return id;
 }
@@ -265,7 +265,7 @@ void LayoutAndTimeout(HINSTANCE instance) {
     Pump(100); Check(!timed.HasVisible() && !timed.Handle(), "timeout destroys window and lease");
 }
 void Material(HINSTANCE instance, bool fixture) {
-    HMODULE dll = fixture ? LoadLibraryW(L"LumeGlass.dll") : nullptr;
+    HMODULE dll = fixture ? LoadLibraryW(L"LaomaoGlass.dll") : nullptr;
     using Change = int (__cdecl*)(HWND, int);
     using Frosted = int (__cdecl*)(HWND);
     const auto change = fixture ? Resolve<Change>(dll, "LumeUpdateTestStatus") : nullptr;
@@ -335,7 +335,7 @@ std::vector<std::uint32_t> Capture(HWND window, const std::string& path) {
     return pixels;
 }
 void Visual(HINSTANCE instance, const std::string& output) {
-    const auto library = LoadLibraryW(L"LumeGlass.dll");
+    const auto library = LoadLibraryW(L"LaomaoGlass.dll");
     Check(library != nullptr, "real material DLL is staged next to the isolated exe");
     const auto stats = Resolve<LumeMaterialStatisticsFn>(library, "LumeMaterialStatistics");
     MONITORINFO monitor{}; monitor.cbSize = sizeof(monitor);
@@ -359,7 +359,7 @@ void Visual(HINSTANCE instance, const std::string& output) {
     struct SurfaceSearch { HWND owner; HWND surface = nullptr; } search{presenter.Handle()};
     EnumWindows([](HWND window, LPARAM data) -> BOOL {
         auto& search = *reinterpret_cast<SurfaceSearch*>(data);
-        const auto owner = reinterpret_cast<HWND>(GetPropW(window, L"LumeGlassSurfaceOwner"));
+        const auto owner = reinterpret_cast<HWND>(GetPropW(window, L"LaomaoGlassSurfaceOwner"));
         if (owner == search.owner) { search.surface = window; return FALSE; }
         return TRUE;
     }, reinterpret_cast<LPARAM>(&search));

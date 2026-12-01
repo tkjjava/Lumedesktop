@@ -1300,8 +1300,8 @@ void WriteSilence(const std::filesystem::path& path, std::uint32_t milliseconds)
 void TestRealHostQueueAndEof() {
     wchar_t module[32768]{};
     const auto length = GetModuleFileNameW(nullptr, module, static_cast<DWORD>(std::size(module)));
-    const auto executable = std::filesystem::path(std::wstring(module, length)).parent_path() / L"LumeMusicHost.exe";
-    Check(std::filesystem::exists(executable), "real queue integration requires sibling LumeMusicHost.exe");
+    const auto executable = std::filesystem::path(std::wstring(module, length)).parent_path() / L"LaomaoMusicHost.exe";
+    Check(std::filesystem::exists(executable), "real queue integration requires sibling LaomaoMusicHost.exe");
     if (!std::filesystem::exists(executable)) return;
     const auto root = std::filesystem::temp_directory_path() /
         ("lume-queue-" + std::to_string(GetCurrentProcessId()));

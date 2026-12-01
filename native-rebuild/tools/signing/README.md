@@ -30,7 +30,7 @@ The signing path:
    and reused. Microsoft, pinned taskbar and mpv dependencies keep their bytes.
 4. Builds and signs the notification MSIX, then uses the normal identity
    validation and installer registration path.
-5. Supplies Inno Setup with `SignTool=LumeSign` and `SignedUninstaller=yes`.
+5. Supplies Inno Setup with `SignTool=LaomaoSign` and `SignedUninstaller=yes`.
    Compilation signs the installer and generated uninstaller. Its public JSON
    configuration is inherited through a temporary process environment variable,
    which is restored after compilation.

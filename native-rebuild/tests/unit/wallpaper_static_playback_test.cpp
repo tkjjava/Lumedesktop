@@ -348,7 +348,7 @@ bool RunProtected(const std::filesystem::path& executable,
         if (probed) {
             const auto path = probe.Property("path");
             const auto frame = probe.Property("video-frame-info");
-            const auto plugin=executable.parent_path()/L"lume-mpv-stream.dll";
+            const auto plugin=executable.parent_path()/L"laomao-mpv-stream.dll";
             const auto expectedPath=std::filesystem::is_regular_file(plugin)
                 ?lume::platform::windows::wallpaper_pipe::PlayerUrl(url):url;
             Expect(path.is_string() && path.get<std::string>() == expectedPath,

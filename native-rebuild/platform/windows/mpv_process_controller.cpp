@@ -314,7 +314,7 @@ struct Player {
     std::string media;
     bool videoMedia = false;
     bool loaded = false;
-    bool streamPlugin = false;  // mpv loaded lume-mpv-stream.dll (lume:// URLs)
+    bool streamPlugin = false;  // mpv loaded laomao-mpv-stream.dll (lume:// URLs)
     bool paused = false;
     int volume = 0;
     bool cover = true;
@@ -1028,11 +1028,11 @@ struct MpvProcessController::Impl {
         // Only Lume's own stream plugin, from beside mpv.exe; no user scripts.
         // Installed beside mpv.exe; a build tree has it beside Lume's executable.
         std::error_code pluginError;
-        auto plugin = program.parent_path() / L"lume-mpv-stream.dll";
+        auto plugin = program.parent_path() / L"laomao-mpv-stream.dll";
         if (!std::filesystem::is_regular_file(plugin, pluginError)) {
             std::wstring self(32768, L'\0');
             self.resize(GetModuleFileNameW(nullptr, self.data(), static_cast<DWORD>(self.size())));
-            plugin = std::filesystem::path(self).parent_path() / L"lume-mpv-stream.dll";
+            plugin = std::filesystem::path(self).parent_path() / L"laomao-mpv-stream.dll";
         }
         player.streamPlugin = std::filesystem::is_regular_file(plugin, pluginError);
         std::vector<std::wstring> arguments = {

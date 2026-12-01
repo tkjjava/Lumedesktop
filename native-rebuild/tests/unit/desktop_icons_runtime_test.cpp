@@ -50,7 +50,7 @@ void RequestRescan() {
         GetWindowThreadProcessId(hwnd, &process);
         wchar_t name[64]{};
         GetClassNameW(hwnd, name, 64);
-        if (process == GetCurrentProcessId() && wcscmp(name, L"LumeDesktopIconsObserver") == 0) {
+        if (process == GetCurrentProcessId() && wcscmp(name, L"老猫美化IconsObserver") == 0) {
             *reinterpret_cast<HWND*>(data) = hwnd;
             return FALSE;
         }
@@ -181,7 +181,7 @@ int main() {
     WNDCLASSEXW wc{}; wc.cbSize = sizeof(wc); wc.hInstance = GetModuleHandleW(nullptr);
     wc.lpfnWndProc = DefWindowProcW; wc.lpszClassName = L"SHELLDLL_DefView";
     Check(RegisterClassExW(&wc) != 0, "private class");
-    HWND shell = CreateWindowExW(WS_EX_TOOLWINDOW, wc.lpszClassName, L"Lume 桌面图标运行时验证",
+    HWND shell = CreateWindowExW(WS_EX_TOOLWINDOW, wc.lpszClassName, L"老猫美化桌面图标运行时验证",
                                  WS_POPUP | WS_VISIBLE, 60, 60, 220, 160, nullptr, nullptr, wc.hInstance, nullptr);
     HWND list = CreateWindowExW(0, WC_LISTVIEWW, L"", WS_CHILD | WS_VISIBLE, 0, 0, 220, 160,
                                 shell, nullptr, wc.hInstance, nullptr);

@@ -34,8 +34,8 @@ begin
   Result := '';
   Log('正在关闭此安装目录中的旧版 Lume。');
   try
-    ExtractTemporaryFile('LumeSetupShutdown.exe');
-    if not Exec(ExpandConstant('{tmp}\LumeSetupShutdown.exe'),
+    ExtractTemporaryFile('LaomaoSetupShutdown.exe');
+    if not Exec(ExpandConstant('{tmp}\LaomaoSetupShutdown.exe'),
       '--directory "' + ExpandConstant('{app}\.') + '"',
       ExpandConstant('{tmp}'), SW_HIDE, ewWaitUntilTerminated, ResultCode) then
       Result := '无法启动 Lume 退出工具，请重试安装。'
@@ -46,8 +46,8 @@ begin
     Log('Lume 退出工具结果：' + IntToStr(ResultCode));
     if Result = '' then
     begin
-      MoveAsideLockedFile('LumeMinimizeHook64.dll');
-      MoveAsideLockedFile('LumeMinimizeHook32.dll');
+      MoveAsideLockedFile('LaomaoMinimizeHook64.dll');
+      MoveAsideLockedFile('LaomaoMinimizeHook32.dll');
     end;
   except
     Log(GetExceptionMessage);

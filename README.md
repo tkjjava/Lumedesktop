@@ -1,10 +1,10 @@
-# Lume Desktop
+# 老猫美化
 
-这是 Lume Windows 桌面客户端（壁纸、桌面组件、任务栏、Dock、灵动岛、音乐等）的源码。
+这是老猫美化 Windows 桌面客户端（壁纸、桌面组件、任务栏、Dock、灵动岛、音乐等）的源码。
 本次导出的版本和源码提交写在 [`SOURCE-REVISION.txt`](SOURCE-REVISION.txt)。
 源码同步与官网安装包发布分别进行；同版本号也可能包含后续修复，请用源码提交号区分快照。
 
-**当前公开版本：1.1.5** · [下载 Windows x64 安装包](https://github.com/HloongDev/Lumedesktop/releases/download/v1.1.5/LumeSetup-1.1.5.exe) · [版本说明](https://github.com/HloongDev/Lumedesktop/releases/tag/v1.1.5) · [构建说明](BUILDING.md)
+**当前公开版本：1.1.5** · [下载 Windows x64 安装包](https://github.com/tkjjava/Lumedesktop/releases) · [版本说明](https://github.com/tkjjava/Lumedesktop/releases) · [构建说明](BUILDING.md)
 
 ## 功能
 
@@ -26,11 +26,11 @@
 
 ## 软件展示
 
-![Lume 桌面组件、启动台与 Dock 界面](showcase/lume-desktop-software-overview.png)
+![老猫美化桌面组件、启动台与 Dock 界面](showcase/lume-desktop-software-overview.png)
 
-![Lume Dock 交互演示](showcase/lume-desktop-dock-motion.gif)
+![老猫美化 Dock 交互演示](showcase/lume-desktop-dock-motion.gif)
 
-![Lume 桌面界面交互演示](showcase/lume-desktop-wide-motion.gif)
+![老猫美化桌面界面交互演示](showcase/lume-desktop-wide-motion.gif)
 
 ## 许可
 
@@ -57,14 +57,14 @@ AGPL-3.0 第 7 条允许保留商标条款：本授权不包括使用 “Lume”
 - **服务端**（账号、壁纸目录与下载、更新信息）不随客户端分发，不在本源码范围内。客户端连接这些
   服务的地址写在源码里，你可以改成自己的服务。
 - **壁纸播放器 mpv**：安装包里的 `wallpaper-runtime/mpv.exe` 是第三方预编译程序（独立进程运行），
-  见 `THIRD-PARTY.md` 的 mpv 一节；Lume 自己写的 mpv 插件 `lume-mpv-stream.dll` 的源码在
+  见 `THIRD-PARTY.md` 的 mpv 一节；上游作者自己写的 mpv 插件 `laomao-mpv-stream.dll` 的源码在
   `native-rebuild/platform/windows/wallpaper/lume_mpv_stream.cpp`。
 
 ## 免责声明
 
 - 本仓库源代码仅供学习、研究与技术交流使用。
 - 在线音乐功能仅在用户以**本人的第三方音乐平台账号**登录后，于该账号已有的权限范围内播放内容、读取歌单与歌词，
-  仅供个人学习、欣赏使用，不涉及任何商业用途，Lume 亦不以该功能谋取商业利益。
+  仅供个人学习、欣赏使用，不涉及任何商业用途，本项目亦不以该功能谋取商业利益。
   本项目与相关平台不存在任何合作、授权或从属关系，相关名称与商标归其各自所有者所有。
 - 本项目**不提供、也不接受**任何破解、解锁会员、绕过付费、下载或导出受保护内容的功能或代码贡献。
   歌曲、歌词、封面等内容的著作权归其权利人所有。

@@ -216,7 +216,7 @@ struct NotesPageWindow::State : std::enable_shared_from_this<State> {
             settings->put_AreDefaultScriptDialogsEnabled(FALSE);
             settings->put_IsStatusBarEnabled(FALSE);
         }
-        // The page foreground reveals the shared native LumeGlass surface.
+        // The page foreground reveals the shared native LaomaoGlass surface.
         ComPtr<ICoreWebView2Controller2> colored;
         transparentView = SUCCEEDED(controller->QueryInterface(InterfaceId(kController2Id), reinterpret_cast<void **>(colored.Put()))) &&
                           SUCCEEDED(colored->put_DefaultBackgroundColor(COREWEBVIEW2_COLOR{0, 0, 0, 0}));
@@ -475,7 +475,7 @@ struct NotesPageWindow::State : std::enable_shared_from_this<State> {
             return 0;
         }
         case WM_ERASEBKGND: {
-            // Alpha-zero black lets the transparent WebView reveal LumeGlass.
+            // Alpha-zero black lets the transparent WebView reveal LaomaoGlass.
             RECT client{};
             GetClientRect(hwnd, &client);
             FillRect(reinterpret_cast<HDC>(wparam), &client, static_cast<HBRUSH>(GetStockObject(BLACK_BRUSH)));
@@ -594,7 +594,7 @@ bool NotesPageWindow::Open(HINSTANCE instance, MessageHandler onMessage, std::fu
     const bool frameReady = SUCCEEDED(DwmExtendFrameIntoClientArea(hwnd, &margins));
     // An empty blur region opts the redirected client into alpha composition,
     // even when Windows' transparency effects are disabled. The empty region
-    // adds no DWM blur: LumeGlass provides the same frosted pixels as widgets.
+    // adds no DWM blur: LaomaoGlass provides the same frosted pixels as widgets.
     const HRGN alphaRegion = CreateRectRgn(0, 0, -1, -1);
     DWM_BLURBEHIND alpha{};
     alpha.dwFlags = DWM_BB_ENABLE | DWM_BB_BLURREGION;

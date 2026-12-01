@@ -6,7 +6,7 @@ $verificationRoot = Join-Path $repoRoot 'build-artifacts\native-rebuild\verifica
 New-Item -ItemType Directory -Force -Path $verificationRoot | Out-Null
 $reportPath = Join-Path $verificationRoot 'phase-01.txt'
 
-$executables = @('LumeLauncher.exe', 'LumeShell.exe', 'LumeMusicHost.exe')
+$executables = @('LaomaoLauncher.exe', 'LaomaoShell.exe', 'LaomaoMusicHost.exe')
 $lines = [System.Collections.Generic.List[string]]::new()
 $lines.Add("Phase=01")
 $lines.Add("GeneratedAt=$([DateTime]::UtcNow.ToString('o'))")

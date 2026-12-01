@@ -14,7 +14,7 @@ namespace lume::platform::windows::diag {
 void Initialize(const std::filesystem::path& directory);
 std::filesystem::path Directory();
 void Log(std::string_view module, std::string_view message);
-// Writes a minidump of LumeShell on an unhandled exception, std::terminate,
+// Writes a minidump of LaomaoShell on an unhandled exception, std::terminate,
 // a pure virtual call or an invalid CRT parameter (newest three, each at most
 // 16 MiB, retained; larger dumps discarded) and logs
 // the exception code and address.

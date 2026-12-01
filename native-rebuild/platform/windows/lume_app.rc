@@ -14,10 +14,10 @@ BEGIN
  BEGIN
   BLOCK "040904b0"
   BEGIN
-   VALUE "CompanyName", "Lume"
-   VALUE "FileDescription", "Lume"
+   VALUE "CompanyName", "老猫美化"
+   VALUE "FileDescription", "老猫美化"
    VALUE "FileVersion", "1.1.5"
-   VALUE "ProductName", "Lume"
+   VALUE "ProductName", "老猫美化"
    VALUE "ProductVersion", "1.1.5"
   END
  END

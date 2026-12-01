@@ -2,7 +2,7 @@ param([switch]$OnlyPathGuard)
 $ErrorActionPreference = 'Stop'
 $repo = (Resolve-Path (Join-Path $PSScriptRoot '..\..\..')).Path
 $build = Join-Path $repo 'build-artifacts\native-rebuild\release'
-$helper = Join-Path $build 'LumeSetupShutdown.exe'
+$helper = Join-Path $build 'LaomaoSetupShutdown.exe'
 $fixture = Join-Path $build 'lume-installer-shutdown-test.exe'
 $output = Join-Path $repo ('build-artifacts\installer-shutdown-inno\' + [DateTime]::Now.ToString('yyyyMMdd-HHmmss-fff'))
 New-Item -ItemType Directory -Path $output -Force | Out-Null
@@ -54,7 +54,7 @@ try {
             $owned.Add($setup)
             if (-not $setup.WaitForExit(25000)) { throw "First installation timed out: $mode" }
             $setup.Refresh()
-            $installed = Join-Path $target 'LumeShell.exe'
+            $installed = Join-Path $target 'LaomaoShell.exe'
             $matched = (Test-Path -LiteralPath $installed) -and
                 ((Get-FileHash -LiteralPath $installed).Hash -eq (Get-FileHash -LiteralPath $replacement).Hash)
             $records.Add([ordered]@{ scenario=$mode; exitCode=$setup.ExitCode; installed=$matched })
@@ -63,7 +63,7 @@ try {
         foreach ($mode in @('normal', 'legacy', 'stubborn')) {
             $target = Join-Path $output $mode
             New-Item -ItemType Directory -Path $target | Out-Null
-            $shell = Join-Path $target 'LumeShell.exe'
+            $shell = Join-Path $target 'LaomaoShell.exe'
             Copy-Item -LiteralPath $fixture -Destination $shell
             $marker = Join-Path $target 'ready.txt'
             $process = Start-Fixture $shell $mode $marker
@@ -81,7 +81,7 @@ try {
             if ($setup.ExitCode -ne 0 -or -not $process.HasExited -or -not $replaced) { throw "Isolated installation failed: $mode" }
             if ($mode -ne 'stubborn' -and -not (Test-Path -LiteralPath ($marker + '.clean'))) { throw 'Responsive process skipped graceful cleanup' }
         }
-        $blockedShell = Join-Path $redirected 'LumeShell.exe'
+        $blockedShell = Join-Path $redirected 'LaomaoShell.exe'
         Copy-Item -LiteralPath $fixture -Destination $blockedShell
         $blocked = Start-Fixture $blockedShell 'normal' (Join-Path $redirected 'ready.txt')
         $before = (Get-FileHash -LiteralPath $blockedShell).Hash

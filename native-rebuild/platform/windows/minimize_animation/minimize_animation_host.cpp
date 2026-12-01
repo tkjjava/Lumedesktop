@@ -35,7 +35,7 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int) {
         const auto size=GetModuleFileNameW(nullptr,path.data(),static_cast<DWORD>(path.size()));
         path.resize(size);
         path=(std::filesystem::path(path).parent_path()/
-             (L"LumeMinimizeHook"+std::to_wstring(NativeBits)+L".dll")).wstring();
+             (L"LaomaoMinimizeHook"+std::to_wstring(NativeBits)+L".dll")).wstring();
         hookModule=LoadLibraryExW(path.c_str(),nullptr,LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR|LOAD_LIBRARY_SEARCH_SYSTEM32);
         if (hookModule) {
             const auto cbtProc=Procedure<HOOKPROC>(hookModule,"LumeMinimizeCbt");

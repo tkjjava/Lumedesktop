@@ -111,7 +111,7 @@ SelfCheck Runtime(const fs::path& install) {
 SelfCheck Wallpaper(const fs::path& install) {
     SelfCheck check{"wallpaper", CheckStatus::Ok, "动态壁纸播放器", "mpv 与解密插件齐全", {}};
     std::vector<std::string> missing;
-    for (const auto* name : {L"wallpaper-runtime\\mpv.exe", L"wallpaper-runtime\\lume-mpv-stream.dll", L"wallpaper-runtime\\d3dcompiler_43.dll"}) {
+    for (const auto* name : {L"wallpaper-runtime\\mpv.exe", L"wallpaper-runtime\\laomao-mpv-stream.dll", L"wallpaper-runtime\\d3dcompiler_43.dll"}) {
         std::error_code error;
         if (!fs::is_regular_file(install / name, error)) missing.push_back(Utf8(name));
     }
@@ -125,11 +125,11 @@ SelfCheck Wallpaper(const fs::path& install) {
 }
 
 // Helper programs security software tends to quarantine: without
-// LumeIconHost.exe the organizer shows no icons (items still open in process).
+// LaomaoIconHost.exe the organizer shows no icons (items still open in process).
 SelfCheck Helpers(const fs::path& install) {
     SelfCheck check{"helpers", CheckStatus::Ok, "辅助程序", "图标与音乐辅助程序齐全", {}};
     std::string missing;
-    for (const auto* name : {L"LumeIconHost.exe", L"LumeMusicHost.exe"}) {
+    for (const auto* name : {L"LaomaoIconHost.exe", L"LaomaoMusicHost.exe"}) {
         std::error_code error;
         if (!fs::is_regular_file(install / name, error)) missing += (missing.empty() ? "" : "、") + Utf8(name);
     }

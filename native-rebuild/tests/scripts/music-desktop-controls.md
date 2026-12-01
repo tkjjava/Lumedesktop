@@ -21,7 +21,7 @@ lume_enable_native_warnings(lume-music-desktop-controls)
 
 复用 `NativeWidgetWindow`、`WidgetCanvas` 和原生材质；其传递依赖包括现有
 `lume-widget-ui`、`lume-widget-material`、`lume-window-surface`、
-`lume-core` 及 Direct2D/DirectWrite 等系统库。显示组件时仍需现有 `LumeGlass.dll`。
+`lume-core` 及 Direct2D/DirectWrite 等系统库。显示组件时仍需现有 `LaomaoGlass.dll`。
 
 已用当前 WinLibs GCC 16.1.0、MinGW WIDL 11.5 头文件、C++17、
 `-Wall -Wextra -Wpedantic -Werror` 编译。MinGW 的 `IReference<BYTE>` /

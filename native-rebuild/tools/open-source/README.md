@@ -4,7 +4,7 @@
 本次导出的版本和源码提交写在 [`SOURCE-REVISION.txt`](SOURCE-REVISION.txt)。
 源码同步与官网安装包发布分别进行；同版本号也可能包含后续修复，请用源码提交号区分快照。
 
-**当前公开版本：1.1.5** · [下载 Windows x64 安装包](https://github.com/HloongDev/Lumedesktop/releases/download/v1.1.5/LumeSetup-1.1.5.exe) · [版本说明](https://github.com/HloongDev/Lumedesktop/releases/tag/v1.1.5) · [构建说明](BUILDING.md)
+**当前公开版本：1.1.5** · [下载 Windows x64 安装包](https://github.com/HloongDev/Lumedesktop/releases/download/v1.1.5/LaomaoSetup-1.1.5.exe) · [版本说明](https://github.com/HloongDev/Lumedesktop/releases/tag/v1.1.5) · [构建说明](BUILDING.md)
 
 ## 功能
 
@@ -49,7 +49,7 @@ AGPL-3.0 第 7 条允许保留商标条款：本授权不包括使用 “Lume”
 - **服务端**（账号、壁纸目录与下载、更新信息）不随客户端分发，不在本源码范围内。客户端连接这些
   服务的地址写在源码里，你可以改成自己的服务。
 - **壁纸播放器 mpv**：安装包里的 `wallpaper-runtime/mpv.exe` 是第三方预编译程序（独立进程运行），
-  见 `THIRD-PARTY.md` 的 mpv 一节；Lume 自己写的 mpv 插件 `lume-mpv-stream.dll` 的源码在
+  见 `THIRD-PARTY.md` 的 mpv 一节；Lume 自己写的 mpv 插件 `laomao-mpv-stream.dll` 的源码在
   `native-rebuild/platform/windows/wallpaper/lume_mpv_stream.cpp`。
 
 ## 免责声明

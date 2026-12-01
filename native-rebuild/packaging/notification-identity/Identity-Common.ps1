@@ -18,7 +18,7 @@ function Get-LumeIdentityConfig {
     return $identityConfig
 }
 function Assert-LumeIdentityConfig($Config) {
-    if ($Config.name -cne 'Lume.Desktop.NotificationIdentity' -or $Config.applicationId -cne 'LumeShell' -or
+    if ($Config.name -cne 'Lume.Desktop.NotificationIdentity' -or $Config.applicationId -cne 'LaomaoShell' -or
         $Config.publisher -isnot [string] -or [string]::IsNullOrWhiteSpace($Config.publisher) -or
         $Config.publisher.Length -gt 2048 -or $Config.publisher -match '[\x00-\x1f]' -or
         $Config.version -notmatch '^\d+\.\d+\.\d+\.\d+$') { throw 'Invalid Lume notification identity metadata.' }
@@ -146,7 +146,7 @@ function Assert-LumeIdentityManifest([Xml.XmlDocument]$Manifest, $Config, [strin
         $Manifest.SelectNodes('/p:Package/p:Applications/p:Application', $namespaces).Count -ne 1 -or
         -not $identity -or -not $app -or $identity.Name -cne $Config.name -or
         $identity.Publisher -cne $Config.publisher -or $identity.Version -cne $ExpectedVersion -or
-        $app.Id -cne $Config.applicationId -or $app.Executable -cne 'LumeShell.exe') {
+        $app.Id -cne $Config.applicationId -or $app.Executable -cne 'LaomaoShell.exe') {
         throw 'The identity package does not match this Lume build.'
     }
     foreach ($required in @(
@@ -195,7 +195,7 @@ function Copy-LumeIdentityExternalAssets([Xml.XmlDocument]$Manifest, [string]$Id
         }
     }
 }
-function Assert-LumeSignedIdentityPackage([string]$Path, $Config) {
+function Assert-LaomaoSignedIdentityPackage([string]$Path, $Config) {
     Assert-LumeIdentityConfig $Config
     $signedPackage = (Resolve-Path -LiteralPath $Path -ErrorAction Stop).Path
     if ([IO.Path]::GetExtension($signedPackage) -ine '.msix') { throw 'Identity package must be a signed .msix file.' }

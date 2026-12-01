@@ -56,7 +56,7 @@ begin
   if not UiFilesVerified then
     Result := 14;
   #ifdef SignedNotificationIdentity
-  if not IsVerifiedLumeStart then
+  if not IsVerifiedLaomaoStart then
     Result := 15;
   #endif
 end;

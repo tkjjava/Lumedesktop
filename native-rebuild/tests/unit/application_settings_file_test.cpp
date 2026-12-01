@@ -141,7 +141,7 @@ int main(int argc, char** argv) {
     const auto verification = CreateApplicationStartupRegistration(true);
     StartupEntry startup;
     Check(verification->Read(startup) && !startup.exists &&
-          !verification->Write(EnabledStartupEntry(L"\"X:\\LumeShell.exe\" --tray-only")),
+          !verification->Write(EnabledStartupEntry(L"\"X:\\LaomaoShell.exe\" --tray-only")),
           "verification startup adapter never accesses or mutates real Run");
     Cancellation cancelled;
     cancelled.cancelled = true;

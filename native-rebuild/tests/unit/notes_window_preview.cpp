@@ -126,7 +126,7 @@ HWND FindMaterialSurface(HWND owner) {
     struct Context { HWND owner, found = nullptr; } context{owner};
     EnumWindows([](HWND window, LPARAM value) -> BOOL {
         auto &data = *reinterpret_cast<Context *>(value);
-        if (reinterpret_cast<HWND>(GetPropW(window, L"LumeGlassSurfaceOwner")) == data.owner) {
+        if (reinterpret_cast<HWND>(GetPropW(window, L"LaomaoGlassSurfaceOwner")) == data.owner) {
             data.found = window;
             return FALSE;
         }
@@ -293,7 +293,7 @@ int wmain(int argc, wchar_t **argv) {
     options.widgetPath = (data / L"notes-widget.json").u8string();
     options.files = &files;
     options.webviewProfile = (output / L"webview").wstring();
-    const auto module = fallback ? nullptr : LoadLibraryW(L"LumeGlass.dll");
+    const auto module = fallback ? nullptr : LoadLibraryW(L"LaomaoGlass.dll");
     Require(fallback || module, "production material module");
     const auto statistics = module ? Resolve<LumeMaterialStatisticsFn>(module, "LumeMaterialStatistics") : nullptr;
     Require(fallback || statistics, "material statistics export");
@@ -326,7 +326,7 @@ int wmain(int argc, wchar_t **argv) {
         GetWindowRect(window, &bounds);
         Require(SendMessageW(window, WM_NCHITTEST, 0, MAKELPARAM(bounds.left + 2, (bounds.top + bounds.bottom) / 2)) == HTLEFT,
                 "component left edge retains native resizing");
-        Require((GetPropW(window, L"LumeGlassOwner") != nullptr) == !fallback, "notes window material ownership matches availability");
+        Require((GetPropW(window, L"LaomaoGlassOwner") != nullptr) == !fallback, "notes window material ownership matches availability");
         Require((FindMaterialSurface(window) != nullptr) == !fallback, "notes material surface matches availability");
         SetForegroundWindow(window);
         Pump(800);
@@ -357,7 +357,7 @@ int wmain(int argc, wchar_t **argv) {
         Pump(2000);
         Require(session.Active(), "reopened notes stays open");
         reopened = FindNotesWindow();
-        Require(reopened != nullptr && (GetPropW(reopened, L"LumeGlassOwner") != nullptr) == !fallback,
+        Require(reopened != nullptr && (GetPropW(reopened, L"LaomaoGlassOwner") != nullptr) == !fallback,
                 "reopened notes material ownership matches availability");
         PostMessageW(reopened, WM_CLOSE, 0, 0);
         for (int i = 0; i < 300 && session.Active(); ++i)
@@ -388,7 +388,7 @@ int wmain(int argc, wchar_t **argv) {
         GetWindowRect(stickyWindow, &smallAfter);
         Require(EqualRect(&smallBefore, &smallAfter) && !FindNotesWindow(), "editing preserves HWND bounds without opening manager");
         Capture(stickyWindow, output / L"sticky-edited.bmp");
-        Require((GetPropW(stickyWindow, L"LumeGlassOwner") != nullptr) == !fallback, "compact note uses production glass material");
+        Require((GetPropW(stickyWindow, L"LaomaoGlassOwner") != nullptr) == !fallback, "compact note uses production glass material");
         ChooseNoteMenu(stickyWindow, 0);
         Pump(2000);
         Require(StickyWindows().size() == 2 && !FindNotesWindow(), "new desktop note coexists with the existing note");

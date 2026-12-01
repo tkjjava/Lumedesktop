@@ -127,7 +127,7 @@ int main(int argc,char**argv) {
     RECT bounds{};GetWindowRect(owner,&bounds);Utc time;lume::calendar::Preferences prefs;
     CalendarTodoEditor editor;auto seed=Add({"isolated-material-no-storage",1});seed.patch.title=u8"原生输入 · 玻璃日程";
     auto save=[](const lume::todo::Command&){lume::todo::CommandResult result;result.ok=true;return result;};
-    HMODULE module=fallback?nullptr:LoadLibraryW(L"LumeGlass.dll");
+    HMODULE module=fallback?nullptr:LoadLibraryW(L"LaomaoGlass.dll");
     const auto stats=module?Resolve<LumeMaterialStatisticsFn>(module,"LumeMaterialStatistics"):nullptr;
     Expect(fallback||stats,"material statistics available");
     LumeMaterialStatisticsData status{};status.size=sizeof(status);
@@ -247,7 +247,7 @@ int main(int argc,char**argv) {
         parameters.frosted=1;parameters.opticalProfile=1;parameters.lightForeground=1;
         Expect(calendarMaterial.Attach(parameters),"calendar-like ancestor material attaches");
         for(int i=0;i<160&&calendarMaterial.State()!=WidgetMaterialState::Ready;++i)Pump(50);
-        Expect(calendarMaterial.State()==WidgetMaterialState::Ready&&GetPropW(anchor,L"LumeGlassOwner"),
+        Expect(calendarMaterial.State()==WidgetMaterialState::Ready&&GetPropW(anchor,L"LaomaoGlassOwner"),
             "calendar-like scene anchor ready");
         Expect(editor.Open(instance,anchor,bounds,96,prefs,time,seed,At(2026,9,25,12),{},save),"anchored editor opens");
         Ready(editor.Handle(),false);Click(editor.Handle(),102);

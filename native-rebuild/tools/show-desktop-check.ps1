@@ -48,7 +48,7 @@ $report = New-Object System.Collections.Generic.List[string]
 function Say([string]$t) { $report.Add($t); Write-Host $t }
 $desktop = [Environment]::GetFolderPath('Desktop')
 
-$shell = Get-Process LumeShell -ErrorAction SilentlyContinue | Select-Object -First 1
+$shell = Get-Process LaomaoShell -ErrorAction SilentlyContinue | Select-Object -First 1
 if (-not $shell) { Write-Host '请先启动 Lume，并打开 Dock 和至少一个桌面组件后再运行。'; exit 1 }
 Say ("时间: " + (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'))
 Say ("Lume: " + $shell.Path + "  版本 " + $shell.MainModule.FileVersionInfo.ProductVersion)
@@ -64,7 +64,7 @@ function LumeWindows {
         if ([SD]::Pid($h) -ne $shell.Id -or -not [SD]::IsWindowVisible($h) -or [SD]::IsIconic($h)) { continue }
         $cls = [SD]::Class($h)
         $isDock = $cls -eq 'LumeNativeDesktopDock'
-        $isWidget = ([SD]::GetProp($h, 'LumeDesktopWidget') -ne [IntPtr]::Zero) -or ($cls -like 'LumeNativeDesktop*' -and $cls -notlike 'LumeNativeDesktopDock*')
+        $isWidget = ([SD]::GetProp($h, '老猫美化Widget') -ne [IntPtr]::Zero) -or ($cls -like 'LumeNativeDesktop*' -and $cls -notlike 'LumeNativeDesktopDock*')
         if (-not ($isDock -or $isWidget)) { continue }
         $r = New-Object SD+RECT; [void][SD]::GetWindowRect($h, [ref]$r)
         if ($r.R - $r.L -lt 20 -or $r.B - $r.T -lt 20) { continue }

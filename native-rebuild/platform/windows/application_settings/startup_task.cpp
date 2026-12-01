@@ -38,7 +38,7 @@ bool Connect(ComPtr<ITaskService>& service, ComPtr<ITaskFolder>& root) {
 std::wstring StartupTaskName() {
     // One task per Windows user: the task namespace is shared by the machine.
     const auto user = UserName();
-    return user.empty() ? std::wstring{} : L"Lume Startup (" + user + L")";
+    return user.empty() ? std::wstring{} : L"Laomao Startup (" + user + L")";
 }
 
 bool EnsureStartupTask(const std::wstring& executable, const std::wstring& arguments) {

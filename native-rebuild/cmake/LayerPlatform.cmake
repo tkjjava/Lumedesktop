@@ -23,12 +23,12 @@ lume_enable_native_warnings(lume-platform-windows)
 
 # mpv C plugin: reads protected wallpapers over a named pipe (lume:// URLs).
 # mpv fills its API function pointers when loading it; nothing links to mpv.
-add_library(lume-mpv-stream SHARED platform/windows/wallpaper/lume_mpv_stream.cpp)
-set_target_properties(lume-mpv-stream PROPERTIES PREFIX "" OUTPUT_NAME "lume-mpv-stream"
+add_library(laomao-mpv-stream SHARED platform/windows/wallpaper/lume_mpv_stream.cpp)
+set_target_properties(laomao-mpv-stream PROPERTIES PREFIX "" OUTPUT_NAME "laomao-mpv-stream"
   RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}" MSVC_RUNTIME_LIBRARY "MultiThreaded")
-target_include_directories(lume-mpv-stream PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/vendor/mpv-include)
-target_compile_definitions(lume-mpv-stream PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX)
-add_dependencies(lume-platform-windows lume-mpv-stream)
+target_include_directories(laomao-mpv-stream PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/vendor/mpv-include)
+target_compile_definitions(laomao-mpv-stream PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX)
+add_dependencies(lume-platform-windows laomao-mpv-stream)
 
 add_library(lume-desktop-icons-windows STATIC
   platform/windows/desktop_icons/desktop_icons_port.cpp
@@ -123,13 +123,13 @@ lume_enable_native_warnings(lume-native-clock)
 find_program(LUME_POWERSHELL NAMES pwsh powershell REQUIRED)
 file(GLOB_RECURSE LUME_MATERIAL_SOURCES CONFIGURE_DEPENDS
   "${CMAKE_CURRENT_SOURCE_DIR}/platform/windows/material/*")
-add_custom_command(OUTPUT "${CMAKE_BINARY_DIR}/LumeGlass.dll" "${CMAKE_BINARY_DIR}/LumeGlass.NOTICE"
+add_custom_command(OUTPUT "${CMAKE_BINARY_DIR}/LaomaoGlass.dll" "${CMAKE_BINARY_DIR}/LaomaoGlass.NOTICE"
   BYPRODUCTS "${CMAKE_BINARY_DIR}/material-shader-bytecode.h"
   COMMAND "${LUME_POWERSHELL}" -NoProfile -ExecutionPolicy Bypass -File
     "${CMAKE_CURRENT_SOURCE_DIR}/platform/windows/material/build-material.ps1" -OutputDirectory "${CMAKE_BINARY_DIR}"
   DEPENDS ${LUME_MATERIAL_SOURCES}
   VERBATIM)
-add_custom_target(lume-material-dll ALL DEPENDS "${CMAKE_BINARY_DIR}/LumeGlass.dll" "${CMAKE_BINARY_DIR}/LumeGlass.NOTICE")
+add_custom_target(lume-material-dll ALL DEPENDS "${CMAKE_BINARY_DIR}/LaomaoGlass.dll" "${CMAKE_BINARY_DIR}/LaomaoGlass.NOTICE")
 
 add_library(lume-widget-material STATIC platform/windows/material/widget_material_runtime.cpp)
 target_include_directories(lume-widget-material PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
@@ -199,7 +199,7 @@ target_include_directories(lume-organizer-view PUBLIC ${CMAKE_CURRENT_SOURCE_DIR
 target_compile_definitions(lume-organizer-view PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
 target_link_libraries(lume-organizer-view PUBLIC lume-widget-ui lume-core PRIVATE lume-platform-windows normaliz shell32 windowscodecs ole32 uuid)
 lume_enable_native_warnings(lume-organizer-view)
-add_dependencies(lume-organizer-view LumeIconHost)
+add_dependencies(lume-organizer-view LaomaoIconHost)
 
 add_library(lume-native-calendar STATIC
   platform/windows/calendar/calendar_todo_editor.cpp

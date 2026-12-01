@@ -142,8 +142,8 @@ void InitializationOwnerCrashRegression(const std::filesystem::path& executable)
          std::to_wstring(GetTickCount64()));
     std::error_code error;
     Check(std::filesystem::create_directory(directory,error),"create isolated initialization fixture");
-    const auto fixture=directory/(L"LumeMinimizeHost"+std::to_wstring(NativeBits)+L".exe");
-    const auto library=directory/(L"LumeMinimizeHook"+std::to_wstring(NativeBits)+L".dll");
+    const auto fixture=directory/(L"LaomaoMinimizeHost"+std::to_wstring(NativeBits)+L".exe");
+    const auto library=directory/(L"LaomaoMinimizeHook"+std::to_wstring(NativeBits)+L".dll");
     Check(CopyFileW(executable.c_str(),fixture.c_str(),TRUE),"copy non-graphical owned Host fixture");
     HANDLE placeholder=CreateFileW(library.c_str(),GENERIC_WRITE,0,nullptr,CREATE_NEW,FILE_ATTRIBUTE_NORMAL,nullptr);
     Check(placeholder!=INVALID_HANDLE_VALUE,"create fixture-only payload sentinel");
@@ -491,7 +491,7 @@ int Child(const wchar_t* title) {
 }
 int wmain(int argc,wchar_t** argv) {
     const auto executable=Executable();
-    if (argc==1 && executable.filename()==L"LumeMinimizeHost"+std::to_wstring(NativeBits)+L".exe")
+    if (argc==1 && executable.filename()==L"LaomaoMinimizeHost"+std::to_wstring(NativeBits)+L".exe")
         return StalledInitializationHost();
     const bool atomicOwner=argc==4 && std::wstring(argv[1])==L"--atomic-owner";
     if (atomicOwner || (argc==3 && std::wstring(argv[1])==L"--initialization-owner")) {

@@ -14,14 +14,14 @@ function Reject([scriptblock]$Action, [string]$Reason) {
     Check $failed $Reason
 }
 function New-FixtureConfig {
-    return [pscustomobject]@{name='Lume.Desktop.NotificationIdentity';publisher='CN=Lume & Partners';applicationId='LumeShell';version='1.0.9.0'}
+    return [pscustomobject]@{name='Lume.Desktop.NotificationIdentity';publisher='CN=Lume & Partners';applicationId='LaomaoShell';version='1.0.9.0'}
 }
 function New-FixtureManifest($Config) {
     $xml = Get-Content -LiteralPath (Join-Path $identityRoot 'AppxManifest.xml.in') -Raw
-    return [xml]$xml.Replace('@LUME_NOTIFICATION_IDENTITY_NAME@', $Config.name).
-        Replace('@LUME_NOTIFICATION_IDENTITY_PUBLISHER_XML@', [Security.SecurityElement]::Escape($Config.publisher)).
-        Replace('@LUME_NOTIFICATION_IDENTITY_APP_ID@', $Config.applicationId).
-        Replace('@LUME_NOTIFICATION_IDENTITY_VERSION@', $Config.version)
+    return [xml]$xml.Replace('@LAOMAO_NOTIFICATION_IDENTITY_NAME@', $Config.name).
+        Replace('@LAOMAO_NOTIFICATION_IDENTITY_PUBLISHER_XML@', [Security.SecurityElement]::Escape($Config.publisher)).
+        Replace('@LAOMAO_NOTIFICATION_IDENTITY_APP_ID@', $Config.applicationId).
+        Replace('@LAOMAO_NOTIFICATION_IDENTITY_VERSION@', $Config.version)
 }
 function New-FixturePackage([string]$Path, [Xml.XmlDocument]$Manifest) {
     Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
@@ -70,7 +70,7 @@ namespace LumeNotificationIdentity {
         foreach ($name in @('Identity-Common.ps1','Register-NotificationIdentity.ps1','Remove-NotificationIdentity.ps1')) {
             Copy-Item -LiteralPath (Join-Path $identityRoot $name) -Destination (Join-Path $fixtureIdentity $name)
         }
-        [IO.File]::WriteAllBytes((Join-Path $fixtureRoot 'LumeShell.exe'), [byte[]]@(0))
+        [IO.File]::WriteAllBytes((Join-Path $fixtureRoot 'LaomaoShell.exe'), [byte[]]@(0))
         $global:FixtureConfig | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $fixtureIdentity 'identity-config.json') -Encoding utf8
         $manifest = New-FixtureManifest $global:FixtureConfig
         $manifest.Save((Join-Path $fixtureIdentity 'AppxManifest.xml'))
@@ -205,7 +205,7 @@ $builderFixtureRoot = Join-Path ([IO.Path]::GetTempPath()) ('LumeIdentityBuilder
 try {
     New-Item -ItemType Directory -Path $builderFixtureRoot | Out-Null
     $builder = Join-Path $identityRoot 'Build-NotificationIdentityPackage.ps1'
-    $builderOutput = Join-Path $builderFixtureRoot 'Lume.NotificationIdentity.msix'
+    $builderOutput = Join-Path $builderFixtureRoot 'Laomao.NotificationIdentity.msix'
     foreach ($capabilityName in @('userNotificationListener','graphicsCaptureWithoutBorder')) {
         $broken = [xml]$manifest.OuterXml
         $node = $broken.SelectSingleNode('//*[local-name()="Capability" and @Name="' + $capabilityName + '"]')
@@ -234,19 +234,19 @@ Check (-not (Test-LumeIdentityExternalPath 'D:\lume-other' 'D:\lume')) 'An adjac
 Check (-not (Test-LumeIdentityExternalPath '' 'D:\lume')) 'A missing effective external location must never authorize removal.'
 
 $packageSource = Get-Content -LiteralPath (Join-Path $RepositoryRoot 'native-rebuild\tests\scripts\package-original-pages.ps1') -Raw
-$installer = Get-Content -LiteralPath (Join-Path $RepositoryRoot 'native-rebuild\packaging\LumeSetup.iss') -Raw
+$installer = Get-Content -LiteralPath (Join-Path $RepositoryRoot 'native-rebuild\packaging\LaomaoSetup.iss') -Raw
 Check ($packageSource.Contains('Copy-LumeIdentityExternalAssets $identityManifest $notificationIdentityRoot $stage')) 'Packaging must stage visual assets at their manifest paths under ExternalLocation.'
 foreach ($name in @('StoreLogo.png', 'Square44x44Logo.png', 'Square150x150Logo.png')) {
     Check ($installer.Contains(('Source: "{#SourceDir}\Assets\' + $name + '"; DestDir: "{app}\Assets"; Flags: ignoreversion'))) 'The installer must deliver every root-relative identity logo.'
 }
-Check ($packageSource -match 'Assert-LumeSignedIdentityPackage \$NotificationIdentityPackage \$compiledIdentityConfig') 'Packaging must validate signed material against the compiled identity.'
+Check ($packageSource -match 'Assert-LaomaoSignedIdentityPackage \$NotificationIdentityPackage \$compiledIdentityConfig') 'Packaging must validate signed material against the compiled identity.'
 Check ($packageSource -match 'notification-identity=\$notificationIdentityMode' -and $packageSource -match 'notification-identity-package-sha256=\$notificationIdentityPackageHash') 'Delivery evidence must identify signed registration versus metadata-only output and pin the signed input.'
-Check ($installer -match 'AfterInstall: PrepareInstalledLume' -and
-    $installer -match '(?s)procedure PrepareInstalledLume;\s*begin\s*InstallPreparedForLaunch := False;\s*VerifyAllInstalledUi;\s*RegisterSignedNotificationIdentity;\s*InstallPreparedForLaunch := True;') 'The launch gate must open only after integrity checks and the synchronous identity attempt.'
+Check ($installer -match 'AfterInstall: PrepareInstalledLaomao' -and
+    $installer -match '(?s)procedure PrepareInstalledLaomao;\s*begin\s*InstallPreparedForLaunch := False;\s*VerifyAllInstalledUi;\s*RegisterSignedNotificationIdentity;\s*InstallPreparedForLaunch := True;') 'The launch gate must open only after integrity checks and the synchronous identity attempt.'
 Check ($installer -match '(?s)procedure RegisterSignedNotificationIdentity;.*?ExecAsOriginalUser.*?ewWaitUntilTerminated' -and
     $installer -match 'Result := UiWasVerified and InstallPreparedForLaunch') 'Shell launch must wait for the identity attempt to finish.'
-Check ($installer -match 'Check: IsVerifiedLumeStart' -and $installer -match 'Result := IsLumeUpdate and IsVerifiedLumeStart') 'Normal and silent Shell starts must both honor the launch gate.'
-$registrationBody = [regex]::Match($installer, '(?s)procedure RegisterSignedNotificationIdentity;(.+?)procedure PrepareInstalledLume;').Groups[1].Value
+Check ($installer -match 'Check: IsVerifiedLaomaoStart' -and $installer -match 'Result := IsLaomaoUpdate and IsVerifiedLaomaoStart') 'Normal and silent Shell starts must both honor the launch gate.'
+$registrationBody = [regex]::Match($installer, '(?s)procedure RegisterSignedNotificationIdentity;(.+?)procedure PrepareInstalledLaomao;').Groups[1].Value
 Check ($registrationBody -match '(?s)GetSHA256OfFile\(PackageFile\).*?RaiseException' -and
     $registrationBody -match '(?s)ewWaitUntilTerminated, ResultCode\) then\s*begin\s*Log\([^;]+;\s*Exit;' -and
     $registrationBody -match '(?s)if ResultCode <> 0 then\s*begin\s*Log\([^;]+;\s*Exit;') 'A damaged payload must stop setup, while host or registration errors must allow desktop fallback.'
@@ -290,7 +290,7 @@ if ($signature.Status -ne 'Valid') { throw 'Actual Get-AuthenticodeSignature fai
 $validatedIdentity=$false
 if ($IdentityPackage) {
     $config=Get-Content -LiteralPath $IdentityConfig -Raw | ConvertFrom-Json
-    $validated=@(Assert-LumeSignedIdentityPackage $IdentityPackage $config)
+    $validated=@(Assert-LaomaoSignedIdentityPackage $IdentityPackage $config)
     if ($validated.Count -ne 1 -or $validated[0] -cne (Resolve-Path -LiteralPath $IdentityPackage).Path) {
         throw 'Actual signed identity validation did not return exactly its approved path.'
     }

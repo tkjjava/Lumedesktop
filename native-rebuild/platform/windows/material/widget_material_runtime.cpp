@@ -28,7 +28,7 @@ void WidgetMaterialRuntime::SetStudioSettings(uint32_t scope,const LumeStudioSet
     {std::lock_guard<std::mutex> lock(g_studioMutex);
      if(settings)g_studioSettings[scope]=*settings;else g_studioSettings.erase(scope);}
     HMODULE module=nullptr;
-    if(!GetModuleHandleExW(0,L"LumeGlass.dll",&module))return; // Not loaded yet: Attach hands them over.
+    if(!GetModuleHandleExW(0,L"LaomaoGlass.dll",&module))return; // Not loaded yet: Attach hands them over.
     if(const auto set=Resolve<LumeMaterialSetStudioSettingsFn>(module,"LumeMaterialSetStudioSettings"))set(scope,settings);
     FreeLibrary(module);
 }
@@ -40,7 +40,7 @@ bool WidgetMaterialRuntime::Attach(const LumeMaterialParameters& p) {
     if(!length||length>=32768){loadError_=ERROR_BAD_PATHNAME;Status();return false;}
     std::wstring dll(path,length);const auto slash=dll.find_last_of(L"\\/");
     if(slash==std::wstring::npos){loadError_=ERROR_BAD_PATHNAME;Status();return false;}
-    dll.resize(slash+1);dll+=L"LumeGlass.dll";
+    dll.resize(slash+1);dll+=L"LaomaoGlass.dll";
     module_=LoadLibraryExW(dll.c_str(),nullptr,LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR|LOAD_LIBRARY_SEARCH_DEFAULT_DIRS);
     if(!module_){loadError_=GetLastError();Status();return false;}
     const auto attach=Resolve<LumeMaterialAttachFn>(module_,"LumeMaterialAttach");

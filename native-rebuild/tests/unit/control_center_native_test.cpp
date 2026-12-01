@@ -47,7 +47,7 @@ void PrewarmVisibilityRegression(HWND owner){
     }
     UnhookWinEvent(hook);
     Check(prewarmShows==0&&reads==6,"six prewarm generations have no transient show event");
-    Check(!GetModuleHandleW(L"WebView2Loader.dll")&&!GetModuleHandleW(L"LumeGlass.dll"),"prewarm does not create a browser or material surface");
+    Check(!GetModuleHandleW(L"WebView2Loader.dll")&&!GetModuleHandleW(L"LaomaoGlass.dll"),"prewarm does not create a browser or material surface");
     std::cout<<"PREWARM_VISIBILITY_PASS cycles=6 materials=3 samples="<<samples<<" shows=0 reads=6\n";
 }
 LPARAM Point(HWND window,int x,int y){const auto dpi=GetDpiForWindow(window);return MAKELPARAM(MulDiv(x,dpi,96),MulDiv(y,dpi,96));}
@@ -141,7 +141,7 @@ int main(int argc,char** argv){
         const auto started=GetTickCount64();Check(center.Toggle(GetModuleHandleW(nullptr),owner,RECT{500,800,540,840},look),"native center opens");firstMs=GetTickCount64()-started;
         Check(center.IsOpen()&&IsWindowVisible(center.Handle()),"native first frame ready when Toggle returns");Check(GetModuleHandleW(L"WebView2Loader.dll")==nullptr,"no WebView loader");
         if(fallback){
-            Check(GetModuleHandleW(L"LumeGlass.dll")==nullptr,"fallback fixture runs beside no material DLL");
+            Check(GetModuleHandleW(L"LaomaoGlass.dll")==nullptr,"fallback fixture runs beside no material DLL");
             Check(ForegroundPixel(center.Handle(),5,120)==RGB(30,30,34),"unavailable material immediately gives a usable solid panel");
             Pump(1300);SendMessageW(center.Handle(),LumeMaterialStatusChangedMessage,0,0);Pump();
             Check(center.IsOpen()&&ForegroundPixel(center.Handle(),5,120)==RGB(30,30,34)&&!GlassSurface(center.Handle()),"fallback stays solid without a late material switch");

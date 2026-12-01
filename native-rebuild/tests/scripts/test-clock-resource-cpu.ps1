@@ -229,7 +229,7 @@ foreach($case in @(
     if($actual.incomplete -ne $case.expected){$failures.Add("Widget data: $($case.name)")}
     else{Write-Output "PASS $($case.name)"}
 }
-function New-HelperEvent([string]$Kind,[int]$Parent=42,[long]$Time=200,[string]$Name='LumeIconHost.exe') {
+function New-HelperEvent([string]$Kind,[int]$Parent=42,[long]$Time=200,[string]$Name='LaomaoIconHost.exe') {
     [pscustomobject]@{SourceIdentifier="test_$Kind";SourceEventArgs=[pscustomobject]@{NewEvent=[pscustomobject]@{
         ProcessName=$Name;ProcessID=7000;ParentProcessID=$Parent;TIME_CREATED=$Time;ExitStatus=0
     }}}

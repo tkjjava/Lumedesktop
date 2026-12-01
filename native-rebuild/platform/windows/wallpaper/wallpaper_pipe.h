@@ -7,7 +7,7 @@
 //     http://127.0.0.1:<port>/<token>/media.<ext>
 // becomes, for mpv,
 //     lume://<port>/<token>/media.<ext>
-// which the lume-mpv-stream plugin (inside mpv.exe) serves from the pipe
+// which the laomao-mpv-stream plugin (inside mpv.exe) serves from the pipe
 // \\.\pipe\lume-wallpaper-<port>. The port is held exclusively by Lume's
 // media server, so the name is unique while it runs.
 //

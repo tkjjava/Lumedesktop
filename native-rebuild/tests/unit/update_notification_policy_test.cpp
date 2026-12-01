@@ -52,7 +52,7 @@ void NewReleaseSameDay() {
 void OldAndInstalled() {
     File file; Policy policy(file); int shown = 0;
     Check(policy.Load(), "load old release fixture");
-    const auto old = EvaluateManifest(R"({"version":"1.0.1","downloadUrl":"https://lumedesktop.com/downloads/LumeSetup-1.0.1.exe"})");
+    const auto old = EvaluateManifest(R"({"version":"1.0.1","downloadUrl":"https://lumedesktop.com/downloads/LaomaoSetup-1.0.1.exe"})");
     Check(policy.Complete(false, old, Today, [&](const Notice&) { ++shown; return true; }) && shown == 0,
           "official older Electron manifest stays silent automatically");
     Check(!policy.AutomaticDue(Today), "successful current check is persisted");
