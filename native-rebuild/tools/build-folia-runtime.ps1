@@ -54,6 +54,14 @@ if (-not $reuse) {
 }
 
 if ($DependenciesOnly) { Write-Output 'FOLIA_RUNTIME_DEPENDENCIES_READY'; exit 0 }
+# 老猫美化版：provider 打包要用到 esbuild，但它只在 devDependencies 里；
+# 生产依赖安装用了 --omit=dev，music-runtime 自己的 node_modules 从没装过，
+# build.mjs 按 Node 解析规则找不到 esbuild。ESM 不认 NODE_PATH，只能把
+# esbuild 装进 $runtimeRoot\node_modules。只装这一个包，版本与
+# package.json 的 devDependencies 一致（0.25.12）；--no-save 不动
+# package.json 与 lockfile，也不进生产 staging。
+& $NodePath $npmCli install --prefix $runtimeRoot --no-save esbuild@0.25.12 --no-audit --no-fund --loglevel=error *> (Join-Path $evidenceRoot 'esbuild-install.log')
+if ($LASTEXITCODE -ne 0) { Get-Content -LiteralPath (Join-Path $evidenceRoot 'esbuild-install.log') -Tail 35; throw 'esbuild install for provider build failed.' }
 & $NodePath (Join-Path $runtimeRoot 'provider\build.cjs') *> (Join-Path $evidenceRoot 'provider-build.log')
 if ($LASTEXITCODE -ne 0) { throw 'Provider bundle build failed.' }
 & $NodePath (Join-Path $PSScriptRoot 'stage-folia-runtime.cjs') $runtimeRoot $stage $dependencyRoot $NodePath $nodeLicense *> (Join-Path $evidenceRoot 'runtime-stage.log')
