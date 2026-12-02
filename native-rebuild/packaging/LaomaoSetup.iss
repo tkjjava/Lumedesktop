@@ -36,7 +36,7 @@ SignedUninstaller=yes
 SignedUninstallerDir={#SignedUninstallerDirectory}
 SignToolRetryCount=1
 #endif
-AppId={A3A8E679-9AFA-4186-BD33-9EAE3027E31F}
+AppId={{A3A8E679-9AFA-4186-BD33-9EAE3027E31F}}
 AppName=老猫美化
 AppVersion=1.1.5
 AppPublisher=老猫美化
