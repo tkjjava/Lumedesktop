@@ -684,7 +684,13 @@ void CheckExpandedWidgets(){
             "large four-widget bounce stays within the complete preview scene");
         ++largeFrames;
     }while(largeFrame.animating&&largeFrames<200);
-    Check(!largeFrame.animating&&largeFrames>1,"large four-widget bounce finishes without stopping on a render error");
+    // 无头 CI 会话里 SPI_GETCLIENTAREAANIMATION 关着，Preview() 按设计直接
+    // Snap 到目标（见 IslandWindow::Preview），一帧就停是正确结果；
+    // 只有系统真的开启动画时才要求多帧弹跳。最终帧必须非空，
+    // 否则 Draw 失败造成的空帧会被误当成 Snap。
+    BOOL clientAreaAnimation=TRUE;
+    SystemParametersInfoW(SPI_GETCLIENTAREAANIMATION,0,&clientAreaAnimation,0);
+    Check(!largeFrame.animating&&largeFrame.width>0&&largeFrame.height>0&&(largeFrames>1||!clientAreaAnimation),"large four-widget bounce finishes without stopping on a render error");
     display.expandedWidgets={};window.SetDisplay(display);window.Settle();
     RECT rect{};GetClientRect(before,&rect);Check(window.Expanded()&&rect.bottom==IslandPx(188,static_cast<int>(GetDpiForWindow(before))),"empty layout preserves navigation and its component area");
     SaveFrame(window.Frame(),L"expanded-workspace-empty.png");
