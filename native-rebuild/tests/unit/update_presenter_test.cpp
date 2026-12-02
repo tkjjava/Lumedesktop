@@ -335,6 +335,20 @@ std::vector<std::uint32_t> Capture(HWND window, const std::string& path) {
     return pixels;
 }
 void Visual(HINSTANCE instance, const std::string& output) {
+    // 真机玻璃只能在 DWM 合成开启的桌面上 present；无头 CI 没有真实
+    // 桌面/合成，9 秒等不到 LumeUpdateGlassActive。合成不可用时直接
+    // 跳过并明确报 skip，不当失败——玻璃效果改在真实桌面上验。
+    // 探针写法沿用 diagnostic_report.cpp 的动态加载款式，不新增链接依赖。
+    BOOL composition = FALSE;
+    using DwmFn = HRESULT(WINAPI*)(BOOL*);
+    if (const auto dwm = LoadLibraryExW(L"dwmapi.dll", nullptr, LOAD_LIBRARY_SEARCH_SYSTEM32)) {
+        if (const auto enabled = reinterpret_cast<DwmFn>(GetProcAddress(dwm, "DwmIsCompositionEnabled"))) enabled(&composition);
+        FreeLibrary(dwm);
+    }
+    if (!composition) {
+        std::cout << "real material verification skipped (DWM composition unavailable)\n";
+        return;
+    }
     const auto library = LoadLibraryW(L"LaomaoGlass.dll");
     Check(library != nullptr, "real material DLL is staged next to the isolated exe");
     const auto stats = Resolve<LumeMaterialStatisticsFn>(library, "LumeMaterialStatistics");
