@@ -26,7 +26,8 @@ if ($manifest.url -notmatch '^https://go\.microsoft\.com/' -or $manifest.sha256 
 
 Require-Match $packageScript 'webview2-runtime\.json' 'Packaging script must load the WebView2 runtime provenance manifest'
 Require-Match $packageScript 'webview-runtime-packaging-test\.ps1' 'Packaging entry point must run the WebView2 deployment regression check'
-Require-Match $packageScript 'Unexpected WebView2 runtime hash' 'Packaging script must reject an unpinned WebView2 runtime'
+Require-Match $packageScript 'WebView2 runtime installer is not signed by Microsoft Corporation' 'Packaging script must reject a WebView2 runtime not signed by Microsoft Corporation'
+Require-Match $packageScript 'WebView2 runtime hash differs from the manifest pin' 'Packaging script must warn when the WebView2 runtime hash differs from the manifest pin'
 Require-Match $packageScript 'MicrosoftEdgeWebView2Setup\.exe' 'Packaging script must stage the WebView2 bootstrapper'
 Require-Match $installer 'WebView2RuntimeInstallerFile' 'Installer must receive the staged WebView2 runtime installer path'
 Require-Match $installer 'DestDir: "\{tmp\}"; DestName: "MicrosoftEdgeWebView2Setup\.exe"; Flags: dontcopy' 'WebView2 runtime installer must be an installer-only temporary payload'
