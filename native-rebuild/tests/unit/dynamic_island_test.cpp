@@ -2115,14 +2115,22 @@ void Scenario(){
                 const auto start=window.Preview(from,false);
                 auto to=from;to.shape=IslandShape::Standard;
                 auto mid=window.Preview(to,false,1.f/30);
-                Check(mid.animating&&mid.shapeMix>0&&mid.shapeMix<1&&mid.topOffset>0&&mid.topOffset<start.topOffset,
+                // 无头 CI 动画关闭时 Preview 一帧贴合目标，没有中间帧；
+                // 动画关闭时只断言 settled 终态（与 f506cfa 同类处理，
+                // 亦与本文件 shape morph 中间位置断言的 if(animation) 守卫同款）。
+                BOOL animation=TRUE;SystemParametersInfoW(SPI_GETCLIENTAREAANIMATION,0,&animation,0);
+                if(animation)Check(mid.animating&&mid.shapeMix>0&&mid.shapeMix<1&&mid.topOffset>0&&mid.topOffset<start.topOffset,
                       "preview shape morph has continuous shoulders and top position");
+                else Check(!mid.animating&&mid.shapeMix==1&&mid.topOffset==0&&mid.width>0&&mid.height>0,
+                      "preview shape morph settles in one frame when client-area animation is off");
                 const auto reversed=window.Preview(from,false,1.f/30);
-                Check(reversed.animating&&reversed.shapeMix>0&&reversed.shapeMix<1,"reversal retains intermediate shape");
+                if(animation)Check(reversed.animating&&reversed.shapeMix>0&&reversed.shapeMix<1,"reversal retains intermediate shape");
+                else Check(!reversed.animating&&reversed.shapeMix==0&&reversed.topOffset>0&&reversed.width>0&&reversed.height>0,
+                      "preview shape reversal settles in one frame when client-area animation is off");
                 to.size=IslandSize::Large;
                 unsigned frames=0;
                 do {mid=window.Preview(to,true,1.f/30);++frames;}while(mid.animating&&frames<90);
-                Check(frames>3&&frames<90&&mid.shapeMix==1&&mid.width>start.width&&mid.height>start.height,
+                Check((animation?frames>3:frames>=1)&&frames<90&&mid.shapeMix==1&&mid.width>start.width&&mid.height>start.height,
                       "preview geometry transition settles and stops");
                 const auto stable=window.Preview(to,true,1.f/30);
                 Check(!stable.animating&&stable.pixels.pixels==mid.pixels.pixels,"settled sample needs no recurring frames");
