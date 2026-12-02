@@ -48,7 +48,45 @@ jobs:
         timeout-minutes: 15
         run: ctest --preset windows-release --output-on-failure --timeout 120
 
-      - name: Package installer (validation-only wallpaper runtime, no mpv)
+      - name: Fetch wallpaper runtime (mpv)
+        shell: pwsh
+        run: |
+          # 老猫美化版：打包脚本要求 wallpaper-runtime/ 里有 mpv.exe 与
+          # d3dcompiler_43.dll（哈希写死在 package-original-pages.ps1），
+          # 两个文件都不在仓库里，干净 runner 上打包必炸。来源是 shinchiro
+          # 2026-06-07 构建 mpv-x86_64-20260607-git-71ebd08.7z——THIRD-PARTY.md
+          # 记的 v0.41.0-724-g71ebd0840 就是它，实测解出的两个文件哈希与
+          # 脚本里的固定值逐字节一致。先验 7z 自身哈希，再解出两个文件验哈希。
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandErrorActionPreference = $false
+          $mpvPage = 'https://sourceforge.net/projects/mpv-player-windows/files/64bit/mpv-x86_64-20260607-git-71ebd08.7z/download'
+          $archive = Join-Path $env:GITHUB_WORKSPACE 'build-artifacts\mpv-20260607.7z'
+          $runtimeRoot = Join-Path $env:GITHUB_WORKSPACE 'build-artifacts\native-rebuild\wallpaper-runtime'
+          New-Item -ItemType Directory -Force -Path (Split-Path $archive -Parent), $runtimeRoot | Out-Null
+          $page = Invoke-WebRequest -Uri $mpvPage -UseBasicParsing
+          $match = [regex]::Match($page.Content, 'https://downloads\.sourceforge\.net/project/mpv-player-windows/64bit/mpv-x86_64-20260607-git-71ebd08\.7z\?[^"''<>]*')
+          if (-not $match.Success) { throw 'Could not find SourceForge mirror URL for mpv archive.' }
+          $mirrorUrl = $match.Value -replace '&amp;', '&'
+          Invoke-WebRequest -Uri $mirrorUrl -OutFile $archive -UseBasicParsing
+          $archiveHash = (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash
+          if ($archiveHash -ne 'D74E88B5ACF6F4F4B72DAE66C01C439154FE343AB7ED02874B4AAEED651B8C89') { throw "Unexpected mpv archive hash: $archiveHash" }
+          $sevenZip = 'C:\Program Files\7-Zip\7z.exe'
+          if (-not (Test-Path -LiteralPath $sevenZip)) { throw '7-Zip is required to extract the mpv archive.' }
+          & $sevenZip x $archive -o"$runtimeRoot" -y mpv.exe d3dcompiler_43.dll | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw 'Failed to extract mpv.exe and d3dcompiler_43.dll.' }
+          $expected = @{
+            'mpv.exe' = '3BA74E88277E76E830967BEA421E63492A43603F6950858B1217CC57C2D1A4E5'
+            'd3dcompiler_43.dll' = '4B074A3976399DC735484F5D43D04B519B7BDEE8AC719D9AB8ED6BD4E6BE0345'
+          }
+          foreach ($name in $expected.Keys) {
+            $path = Join-Path $runtimeRoot $name
+            if (-not (Test-Path -LiteralPath $path)) { throw "Missing $name after extraction." }
+            $hash = (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash
+            if ($hash -ne $expected[$name]) { throw "Unexpected $name hash: $hash" }
+          }
+          Write-Output 'mpv wallpaper runtime ready.'
+
+      - name: Package installer (validation-only wallpaper runtime, with mpv)
         working-directory: native-rebuild
         env:
           LUME_ISCC: "C:\\Program Files (x86)\\Inno Setup 6\\ISCC.exe"
