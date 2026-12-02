@@ -335,18 +335,26 @@ std::vector<std::uint32_t> Capture(HWND window, const std::string& path) {
     return pixels;
 }
 void Visual(HINSTANCE instance, const std::string& output) {
-    // 真机玻璃只能在 DWM 合成开启的桌面上 present；无头 CI 没有真实
-    // 桌面/合成，9 秒等不到 LumeUpdateGlassActive。合成不可用时直接
-    // 跳过并明确报 skip，不当失败——玻璃效果改在真实桌面上验。
-    // 探针写法沿用 diagnostic_report.cpp 的动态加载款式，不新增链接依赖。
+    // 第 18/19 轮实测：GitHub Runner 上 DwmIsCompositionEnabled 返回
+    // TRUE（有 DWM 会话），但没有真实可见桌面可 present，9 秒照样
+    // 超时——合成“开启”≠ 玻璃帧真能 present，单用 DWM 当无头
+    // 判定是错的。CI 环境（GITHUB_ACTIONS/CI 置位）直接跳过并
+    // 明确报 skip，不当失败；真实桌面照常全量验证。
+    char ciValue[8]{};
+    const bool ci = GetEnvironmentVariableA("GITHUB_ACTIONS", ciValue, sizeof(ciValue)) > 0 ||
+                    GetEnvironmentVariableA("CI", ciValue, sizeof(ciValue)) > 0;
     BOOL composition = FALSE;
     using DwmFn = HRESULT(WINAPI*)(BOOL*);
     if (const auto dwm = LoadLibraryExW(L"dwmapi.dll", nullptr, LOAD_LIBRARY_SEARCH_SYSTEM32)) {
         if (const auto enabled = reinterpret_cast<DwmFn>(GetProcAddress(dwm, "DwmIsCompositionEnabled"))) enabled(&composition);
         FreeLibrary(dwm);
     }
-    if (!composition) {
-        std::cout << "real material verification skipped (DWM composition unavailable)\n";
+    std::cout << "DWM composition: " << (composition ? "enabled" : "disabled")
+              << ", CI environment: " << (ci ? "yes" : "no") << '\n';
+    if (ci || !composition) {
+        std::cout << "real material verification skipped ("
+                  << (ci ? "CI environment has no presentable desktop" : "DWM composition unavailable")
+                  << ")\n";
         return;
     }
     const auto library = LoadLibraryW(L"LaomaoGlass.dll");
