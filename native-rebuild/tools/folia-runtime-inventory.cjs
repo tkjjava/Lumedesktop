@@ -6,8 +6,12 @@ const crypto = require('node:crypto');
 
 const PROVIDERS = ['netease', 'qq', 'kugou', 'qishui'];
 const FOLIA_COMMIT = 'a44758bbc02929225ca7304b5a4c4580d7b4e87b';
-const NODE_VERSION = '24.15.0';
-const NODE_SHA256 = '3331e1ffe19874215472217c5e94f5a0c6d8e18c4ac7111d3937aa0ad5e9b4a5';
+// 固定官方 Node 二进制：runner 的 Node 24.x 会随补丁漂移（24.15.0 -> 24.22.3），
+// 打包时按实测版本取官方 SHASUMS 校验后，这里也要同步 bump 到同一版本，
+// 否则 stage 校验“与固定官方二进制不符”直接报错。哈希以 nodejs.org
+// 对应版本的 SHASUMS256.txt 中 win-x64/node.exe 一行为准。
+const NODE_VERSION = '24.22.3';
+const NODE_SHA256 = '86fc4785327db5f5c7558dc6156c543b433c313e813a222e088086222ab4afa6';
 const FORBIDDEN = /(?:^|\/)(?:spotify|ytm|bodian|node-librespot|appleMusic|apple-music|apple\.cjs)(?:\/|$)/i;
 const slash = value => value.split(path.sep).join('/');
 const sha256 = file => crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');

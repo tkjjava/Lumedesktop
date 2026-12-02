@@ -5,11 +5,22 @@ param(
     [switch]$DependenciesOnly
 )
 $ErrorActionPreference = 'Stop'
-# 老猫美化版：pwsh 7 下 $ErrorActionPreference='Stop' 会把原生命令的 stderr
-# 当成终止错误（NativeCommandError）。npm ci 的弃用警告只是警告，
-# 不能让它在 $LASTEXITCODE 检查之前把脚本杀掉；真正的失败仍由
-# $LASTEXITCODE 判断。5.1 没有这个变量，用版本判断保护。
+# 老猫美化版：打包步跑在 Windows PowerShell 5.1 里（workflow 调的是 powershell.exe，
+# 外层 pwsh 7 只是启动器），5.1 没有 $PSNativeCommandErrorActionPreference；
+# 下面那行只在有人用 pwsh 7 跑时才起作用。真正的防线是 Invoke-Native（见下方）：
+# 原生命令调用一律走它，stderr 不再是终止错误，失败由 $LASTEXITCODE 判断。
 if ($PSVersionTable.PSVersion.Major -ge 7) { $PSNativeCommandErrorActionPreference = $false }
+# 老猫美化版：5.1 下 $ErrorActionPreference='Stop' 会把原生命令写 stderr 的行为
+# 当成终止错误（NativeCommandError），在 $LASTEXITCODE 检查前把脚本杀掉——
+# 第八轮就是这么死的：stage 脚本的真实报错被 NativeCommandError 盖掉了，
+# 日志里只剩一个空洞的错误 ID。Invoke-Native 把偏好临时降到 Continue 再调，
+# 真正的失败仍由调用方的 $LASTEXITCODE 检查判断。
+function Invoke-Native {
+    param([scriptblock]$Command)
+    $previousPreference = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    try { & $Command } finally { $ErrorActionPreference = $previousPreference }
+}
 $sourceRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
 $repositoryRoot = Split-Path -Parent $sourceRoot
 $runtimeRoot = Join-Path $sourceRoot 'music-runtime'
@@ -48,7 +59,7 @@ if (Test-Path -LiteralPath $receipt) {
     $reuse = $previous.lockHash -eq $lockHash -and (Test-Path -LiteralPath (Join-Path $dependencyRoot 'node_modules\@koromix\koffi-win32-x64\package.json'))
 }
 if (-not $reuse) {
-    & $NodePath $npmCli ci --prefix $dependencyRoot --omit=dev --ignore-scripts --no-audit --no-fund --loglevel=error *> (Join-Path $evidenceRoot 'npm-production-stage.log')
+    Invoke-Native { & $NodePath $npmCli ci --prefix $dependencyRoot --omit=dev --ignore-scripts --no-audit --no-fund --loglevel=error *> (Join-Path $evidenceRoot 'npm-production-stage.log') }
     if ($LASTEXITCODE -ne 0) { Get-Content -LiteralPath (Join-Path $evidenceRoot 'npm-production-stage.log') -Tail 35; throw 'Locked production dependency install failed.' }
     @{ lockHash = $lockHash; nodeVersion = $nodeVersion } | ConvertTo-Json | Set-Content -LiteralPath $receipt -Encoding utf8
 }
@@ -60,13 +71,13 @@ if ($DependenciesOnly) { Write-Output 'FOLIA_RUNTIME_DEPENDENCIES_READY'; exit 0
 # esbuild 装进 $runtimeRoot\node_modules。只装这一个包，版本与
 # package.json 的 devDependencies 一致（0.25.12）；--no-save 不动
 # package.json 与 lockfile，也不进生产 staging。
-& $NodePath $npmCli install --prefix $runtimeRoot --no-save esbuild@0.25.12 --no-audit --no-fund --loglevel=error *> (Join-Path $evidenceRoot 'esbuild-install.log')
+Invoke-Native { & $NodePath $npmCli install --prefix $runtimeRoot --no-save esbuild@0.25.12 --no-audit --no-fund --loglevel=error *> (Join-Path $evidenceRoot 'esbuild-install.log') }
 if ($LASTEXITCODE -ne 0) { Get-Content -LiteralPath (Join-Path $evidenceRoot 'esbuild-install.log') -Tail 35; throw 'esbuild install for provider build failed.' }
-& $NodePath (Join-Path $runtimeRoot 'provider\build.cjs') *> (Join-Path $evidenceRoot 'provider-build.log')
+Invoke-Native { & $NodePath (Join-Path $runtimeRoot 'provider\build.cjs') *> (Join-Path $evidenceRoot 'provider-build.log') }
 if ($LASTEXITCODE -ne 0) { throw 'Provider bundle build failed.' }
-& $NodePath (Join-Path $PSScriptRoot 'stage-folia-runtime.cjs') $runtimeRoot $stage $dependencyRoot $NodePath $nodeLicense *> (Join-Path $evidenceRoot 'runtime-stage.log')
+Invoke-Native { & $NodePath (Join-Path $PSScriptRoot 'stage-folia-runtime.cjs') $runtimeRoot $stage $dependencyRoot $NodePath $nodeLicense *> (Join-Path $evidenceRoot 'runtime-stage.log') }
 if ($LASTEXITCODE -ne 0) { Get-Content -LiteralPath (Join-Path $evidenceRoot 'runtime-stage.log') -Tail 35; throw 'Runtime assembly failed.' }
-& $NodePath (Join-Path $PSScriptRoot 'verify-folia-runtime.cjs') $runtimeRoot $stage *> (Join-Path $evidenceRoot 'runtime-verification.json')
+Invoke-Native { & $NodePath (Join-Path $PSScriptRoot 'verify-folia-runtime.cjs') $runtimeRoot $stage *> (Join-Path $evidenceRoot 'runtime-verification.json') }
 if ($LASTEXITCODE -ne 0) { Get-Content -LiteralPath (Join-Path $evidenceRoot 'runtime-verification.json') -Tail 25; throw 'Runtime payload or source verification failed.' }
 $inventory = Get-Content -LiteralPath (Join-Path $stage 'runtime-inventory.json') -Raw | ConvertFrom-Json
 Write-Output ("FOLIA_RUNTIME_STAGE_OK files={0} packages={1} nodeSha256={2}" -f $inventory.files.Count,$inventory.packages.Count,$nodeHash)
