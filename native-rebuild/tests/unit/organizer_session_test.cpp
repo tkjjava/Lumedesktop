@@ -723,6 +723,16 @@ int main(int argc,char** argv){
         const auto result=MaterialFeedback();CoUninitialize();return result;
     }
     if(argc==2&&std::string(argv[1])=="--editor-material"){
+        // 编辑器材质验证采样 EDIT 控件的合成玻璃像素（透明底、
+        // 字形不透明、无彩色 ClearType 边缘）；无头 CI 没有真实
+        // 桌面可 present，ctest #154 同样以 0xC0000409 崩溃。
+        // 只跳过本模式，其他模式（large-collection 等）不受影响。
+        char ciValue[8]{};
+        if(GetEnvironmentVariableA("GITHUB_ACTIONS",ciValue,sizeof(ciValue))>0||
+           GetEnvironmentVariableA("CI",ciValue,sizeof(ciValue))>0){
+            std::cout<<"organizer editor-material verification skipped (CI environment has no presentable desktop)\n";
+            CoUninitialize();return 0;
+        }
         const auto result=EditorMaterial();CoUninitialize();return result;
     }
     if(argc==2&&std::string(argv[1])=="--grouped-close"){const auto result=GroupedClose();CoUninitialize();return result;}
